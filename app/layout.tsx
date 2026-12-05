@@ -8,12 +8,6 @@ const interTight = Inter_Tight({
     subsets: ["latin"],
 });
 
-// const archivo = Archivo({
-//     variable: "--font-archivo",
-//     subsets: ["latin"],
-//     axes: ["wdth"],
-// });
-
 export const metadata: Metadata = {
     metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
     title: { default: "Northline", template: "%s | Northline" },
