@@ -11,7 +11,7 @@ export function CopyCardButton() {
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
         } catch {
-            // буфер обміну може бути недоступний, тоді картку видно в тексті поруч
+
         }
     }
 

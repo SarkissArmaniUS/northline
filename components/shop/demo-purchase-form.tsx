@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 export function DemoPurchaseForm() {
     const [pending, setPending] = useState(false);
 
-    // Якщо користувач повернувся зі сторінки Stripe кнопкою "Назад", скидаємо стан
     useEffect(() => {
         const reset = () => setPending(false);
         window.addEventListener("pageshow", reset);

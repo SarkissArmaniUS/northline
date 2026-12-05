@@ -8,7 +8,6 @@ const PATH = "M40 380 C 200 380, 250 190, 430 215 S 620 360, 790 270 S 990 70, 1
 const DRAW_DELAY = 0.6;
 const DRAW_TIME = 2.4;
 
-// `at` це приблизна частка довжини шляху, на якій лежить точка.
 const MARKS = [
     { name: "Trailhead", km: "0 km", x: 40, y: 380, at: 0, pos: "bottom-full mb-2 left-0" },
     { name: "Cairn", km: "9 km", x: 430, y: 215, at: 0.36, pos: "bottom-full mb-2 left-1/2 -translate-x-1/2" },
@@ -16,7 +15,6 @@ const MARKS = [
     { name: "Home", km: "24 km", x: 1160, y: 110, at: 1, pos: "bottom-full mb-2 right-0 text-right" },
 ];
 
-// Замкнена нерівна лінія навколо центру. Без випадковості, тому сервер і браузер дають однаковий результат.
 function blob(cx: number, cy: number, rx: number, ry: number, seed: number) {
     const points = Array.from({ length: 72 }, (_, i) => {
         const a = (i / 72) * Math.PI * 2;
