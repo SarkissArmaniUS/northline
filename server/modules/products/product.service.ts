@@ -1,6 +1,7 @@
 import { connectDB } from "@/server/lib/db";
 import { Product, type Category } from "./product.model";
 import { cache } from "react";
+import { Order } from "../orders/order.model";
 
 export type ProductDTO = {
     id: string;
@@ -12,6 +13,25 @@ export type ProductDTO = {
     currency: string;
     images: string[];
 };
+
+export async function listPopularProducts(limit = 8): Promise<ProductDTO[]> {
+    await connectDB();
+
+    const top = await Order.aggregate<{ _id: string; sold: number }>([
+        { $match: { status: { $in: ["paid", "shipped"] } } },
+        { $unwind: "$items" },
+        { $group: { _id: "$items.slug", sold: { $sum: "$items.qty" } } },
+        { $sort: { sold: -1 } },
+        { $limit: limit },
+    ]);
+
+    const all = await listProducts();
+    const bySlug = new Map(all.map((p) => [p.slug, p]));
+    const ranked = top.map((t) => bySlug.get(t._id)).filter((p): p is ProductDTO => Boolean(p));
+    const rest = all.filter((p) => !ranked.includes(p));
+
+    return [...ranked, ...rest].slice(0, limit);
+}
 
 export async function listProducts(filter: { category?: Category } = {}): Promise<ProductDTO[]> {
     await connectDB();

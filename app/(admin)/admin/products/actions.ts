@@ -20,6 +20,7 @@ function refreshProductPages() {
     revalidatePath("/admin/products");
     revalidatePath("/products");
     revalidatePath("/products/[slug]", "page");
+    revalidatePath("/");
 }
 
 function formValues(formData: FormData): Record<string, string> {
