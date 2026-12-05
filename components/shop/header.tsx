@@ -10,6 +10,7 @@ const links = [
     { href: "/products", label: "Shop" },
     { href: "/products?category=running", label: "Running" },
     { href: "/products?category=lifestyle", label: "Lifestyle" },
+    { href: "/#route", label: "Route" },
 ];
 
 export function Header() {
@@ -17,23 +18,16 @@ export function Header() {
 
     return (
         <MotionConfig reducedMotion="user">
-            <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
-                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-                    <Link href="/" onClick={() => setOpen(false)} className="font-display text-3xl">
-                        Northline
-                    </Link>
-
-                    <nav aria-label="Main" className="hidden gap-8 text-sm md:flex">
-                        {links.map((l) => (
-                            <Link key={l.href} href={l.href} className="text-muted transition-colors hover:text-ink">
-                                {l.label}
-                            </Link>
-                        ))}
-                    </nav>
-
-                    <div className="flex items-center gap-5">
-                        <AccountLink />
-                        <CartLink />
+            <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
+                <div className="mx-auto grid h-16 max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-6">
+                    <div className="flex items-center">
+                        <nav aria-label="Main" className="hidden gap-6 text-xs uppercase tracking-wide md:flex">
+                            {links.map((l) => (
+                                <Link key={l.href} href={l.href} className="transition-colors hover:text-accent">
+                                    {l.label}
+                                </Link>
+                            ))}
+                        </nav>
                         <button
                             type="button"
                             className="text-sm md:hidden"
@@ -43,6 +37,15 @@ export function Header() {
                         >
                             {open ? "Close" : "Menu"}
                         </button>
+                    </div>
+
+                    <Link href="/" onClick={() => setOpen(false)} className="font-display text-2xl uppercase md:text-3xl">
+                        Northline
+                    </Link>
+
+                    <div className="flex items-center justify-end gap-5">
+                        <AccountLink />
+                        <CartLink />
                     </div>
                 </div>
 
@@ -63,7 +66,7 @@ export function Header() {
                                         <Link
                                             href={l.href}
                                             onClick={() => setOpen(false)}
-                                            className="block py-3 font-display text-4xl"
+                                            className="block py-3 font-display text-4xl uppercase"
                                         >
                                             {l.label}
                                         </Link>
@@ -77,70 +80,3 @@ export function Header() {
         </MotionConfig>
     );
 }
-
-// "use client";
-//
-// import Link from "next/link";
-// import { useState } from "react";
-// import { AccountLink } from "./account-link";
-// import { CartLink } from "./cart-link";
-//
-// const links = [
-//     { href: "/products", label: "Shop" },
-//     { href: "/products?category=running", label: "Running" },
-//     { href: "/products?category=lifestyle", label: "Lifestyle" },
-// ];
-//
-// export function Header() {
-//     const [open, setOpen] = useState(false);
-//
-//     return (
-//         <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
-//             <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-//                 <Link href="/" onClick={() => setOpen(false)} className="font-display text-2xl tracking-tight">
-//                     Northline
-//                 </Link>
-//
-//                 <nav aria-label="Main" className="hidden gap-8 text-sm md:flex">
-//                     {links.map((l) => (
-//                         <Link key={l.href} href={l.href} className="text-muted transition-colors hover:text-ink">
-//                             {l.label}
-//                         </Link>
-//                     ))}
-//                 </nav>
-//
-//                 <div className="flex items-center gap-5">
-//                     <AccountLink />
-//                     <CartLink />
-//                     <button
-//                         type="button"
-//                         className="text-sm md:hidden"
-//                         aria-expanded={open}
-//                         aria-controls="mobile-nav"
-//                         onClick={() => setOpen((o) => !o)}
-//                     >
-//                         {open ? "Close" : "Menu"}
-//                     </button>
-//                 </div>
-//             </div>
-//
-//             {open && (
-//                 <nav id="mobile-nav" aria-label="Mobile" className="border-t border-line md:hidden">
-//                     <ul className="mx-auto max-w-7xl px-6 py-4">
-//                         {links.map((l) => (
-//                             <li key={l.href}>
-//                                 <Link
-//                                     href={l.href}
-//                                     onClick={() => setOpen(false)}
-//                                     className="block py-3 font-display text-3xl tracking-tight"
-//                                 >
-//                                     {l.label}
-//                                 </Link>
-//                             </li>
-//                         ))}
-//                     </ul>
-//                 </nav>
-//             )}
-//         </header>
-//     );
-// }

@@ -1,0 +1,100 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ProductDTO } from "@/server/modules/products/product.service";
+import { formatPrice } from "./product-card";
+import { ProductImage } from "./product-image";
+
+export function ProductCarousel({ products }: { products: ProductDTO[] }) {
+    const scroller = useRef<HTMLUListElement>(null);
+    const [active, setActive] = useState(0);
+
+    const updateActive = useCallback(() => {
+        const el = scroller.current;
+        if (!el) return;
+        const center = el.scrollLeft + el.clientWidth / 2;
+        let best = 0;
+        let bestDistance = Infinity;
+        Array.from(el.children).forEach((child, i) => {
+            const c = child as HTMLElement;
+            const distance = Math.abs(c.offsetLeft + c.offsetWidth / 2 - center);
+            if (distance < bestDistance) {
+                best = i;
+                bestDistance = distance;
+            }
+        });
+        setActive(best);
+    }, []);
+
+    // На старті центруємо середню картку, щоб з обох боків були сусіди, як на макеті
+    useEffect(() => {
+        const el = scroller.current;
+        if (!el) return;
+        const mid = el.children[Math.floor(el.children.length / 2)] as HTMLElement | undefined;
+        if (mid) el.scrollLeft = mid.offsetLeft + mid.offsetWidth / 2 - el.clientWidth / 2;
+        updateActive();
+    }, [updateActive]);
+
+    function scrollByCard(direction: 1 | -1) {
+        const el = scroller.current;
+        if (!el) return;
+        const card = el.children[0] as HTMLElement | undefined;
+        const step = (card?.offsetWidth ?? 260) + 16;
+        const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el.scrollBy({ left: direction * step, behavior: smooth ? "smooth" : "auto" });
+    }
+
+    return (
+        <div>
+            <ul
+                ref={scroller}
+                onScroll={updateActive}
+                className="relative flex snap-x snap-mandatory gap-4 overflow-x-auto px-[calc(50%-110px)] py-6 md:px-[calc(50%-130px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+                {products.map((p, i) => (
+                    <li key={p.id} className="w-[220px] shrink-0 snap-center md:w-[260px]">
+                        <Link
+                            href={`/products/${p.slug}`}
+                            className={`block rounded-xl bg-glacier p-3 ring-1 ring-ink/5 transition-transform duration-300 ${
+                                i === active ? "md:scale-[1.06]" : ""
+                            }`}
+                        >
+                            <div className="flex items-start justify-between gap-2 px-1 pb-2 text-sm font-semibold uppercase">
+                                <span>{p.name}</span>
+                                <span aria-hidden>→</span>
+                            </div>
+                            <ProductImage src={p.images[0]} alt={p.name} slug={p.slug} sizes="260px" />
+                            <div className="flex items-baseline justify-between px-1 pt-3 text-sm">
+                                <span className="capitalize text-muted">{p.category}</span>
+                                <span>{formatPrice(p.priceCents, p.currency)}</span>
+                            </div>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+
+            <div className="mx-auto flex max-w-[1600px] items-center justify-between px-6">
+                <p className="text-sm text-muted">Most popular right now</p>
+                <div className="flex gap-2">
+                    <button
+                        type="button"
+                        aria-label="Previous shoes"
+                        onClick={() => scrollByCard(-1)}
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-line transition-colors hover:border-ink"
+                    >
+                        <span aria-hidden>←</span>
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="Next shoes"
+                        onClick={() => scrollByCard(1)}
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-line transition-colors hover:border-ink"
+                    >
+                        <span aria-hidden>→</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
