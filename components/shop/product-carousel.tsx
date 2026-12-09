@@ -27,7 +27,6 @@ export function ProductCarousel({ products }: { products: ProductDTO[] }) {
         setActive(best);
     }, []);
 
-    // На старті центруємо середню картку, щоб з обох боків були сусіди, як на макеті
     useEffect(() => {
         const el = scroller.current;
         if (!el) return;

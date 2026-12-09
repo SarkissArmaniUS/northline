@@ -43,7 +43,6 @@ export async function createProduct(input: ProductFormData) {
         priceCents: input.priceCents,
         currency: "usd",
         images: input.image ? [input.image] : [],
-        // SKU будується зі slug, який унікальний, тому SKU теж унікальні
         variants: input.sizes.map((size) => ({
             sku: `${input.slug}-${size}`.toUpperCase(),
             color: input.color,
@@ -66,7 +65,6 @@ export async function deleteProduct(id: string): Promise<DeleteResult> {
     const product = await Product.findById(id).lean();
     if (!product) return "not_found";
 
-    // Не видаляємо, поки хтось може оплачувати це замовлення в Stripe
     const pending = await Order.countDocuments({ status: "pending", "items.slug": product.slug });
     if (pending > 0) return "has_pending_orders";
 
@@ -139,7 +137,6 @@ export async function updateProduct(
             }
 
             for (const c of stockChanges) {
-                // Зменшення дозволене, лише якщо залишку вистачає, тож він не піде нижче нуля
                 const r = await Product.updateOne(
                     { _id: id, variants: { $elemMatch: { sku: c.sku, stock: { $gte: Math.max(0, -c.delta) } } } },
                     { $inc: { "variants.$.stock": c.delta } },

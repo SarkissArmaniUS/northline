@@ -20,6 +20,7 @@ function refreshProductPages() {
     revalidatePath("/admin/products");
     revalidatePath("/products");
     revalidatePath("/products/[slug]", "page");
+    revalidatePath("/collections/[category]", "page");
     revalidatePath("/");
 }
 
@@ -30,7 +31,7 @@ function formValues(formData: FormData): Record<string, string> {
 }
 
 export async function createProductAction(_prev: FormState, formData: FormData): Promise<FormState> {
-    await requireAdmin(); // серверні дії це публічні ендпоінти, тому роль перевіряємо в кожній
+    await requireAdmin();
 
     const values = formValues(formData);
     const parsed = productFormSchema.safeParse(values);
@@ -49,7 +50,7 @@ export async function createProductAction(_prev: FormState, formData: FormData):
     }
 
     refreshProductPages();
-    redirect("/admin/products?notice=created"); // redirect кидає виняток, тому стоїть поза try/catch
+    redirect("/admin/products?notice=created");
 }
 
 export async function updateProductAction(id: string, _prev: FormState, formData: FormData): Promise<FormState> {

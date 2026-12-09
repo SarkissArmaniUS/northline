@@ -36,7 +36,7 @@ export async function createCheckoutSession(lines: Line[], userId?: string, emai
         await Order.updateOne({ _id: order.id }, { stripeSessionId: session.id });
         return session.url;
     } catch (e) {
-        await cancelPendingOrder(order.id); // повертаємо склад, якщо оплату не вдалося створити
+        await cancelPendingOrder(order.id);
         throw e;
     }
 }

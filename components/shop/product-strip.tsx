@@ -3,7 +3,6 @@
 // import { ProductCard } from "./product-card";
 //
 // export async function ProductStrip() {
-//     // Якщо база недоступна під час збірки, головна не падає, а показує порожню стрічку
 //     const products = await listProducts().catch(() => []);
 //     if (products.length === 0) return null;
 //

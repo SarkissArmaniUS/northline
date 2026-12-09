@@ -217,7 +217,6 @@ export async function listOrdersAdmin(status?: OrderStatus): Promise<AdminOrder[
     }));
 }
 
-// Умовне оновлення: спрацьовує лише для оплаченого замовлення, повтор нічого не міняє
 export async function markOrderShipped(orderId: string): Promise<boolean> {
     await connectDB();
     const res = await Order.updateOne({ _id: orderId, status: "paid" }, { status: "shipped" });
@@ -232,7 +231,6 @@ export async function getOrderStats() {
 
     const by = new Map(rows.map((r) => [r._id, r]));
     return {
-        // виручка = оплачені + відправлені (повернені й скасовані не рахуємо)
         revenueCents: (by.get("paid")?.total ?? 0) + (by.get("shipped")?.total ?? 0),
         counts: {
             pending: by.get("pending")?.count ?? 0,
