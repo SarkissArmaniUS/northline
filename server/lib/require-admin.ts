@@ -5,6 +5,6 @@ import { auth } from "./auth";
 export async function requireAdmin() {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session) redirect("/login?next=/admin");
-    if (session.user.role !== "admin") notFound(); // не-адмін не дізнається, що сторінка існує
+    if (session.user.role !== "admin") notFound();
     return session;
 }

@@ -38,7 +38,6 @@
   }
 }
 
-/* Працює на CSS, без очікування JavaScript, тому не затримує відмальовку заголовка */
 @utility rise {
   animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 

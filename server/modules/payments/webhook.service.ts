@@ -8,7 +8,7 @@ export async function handleStripeEvent(event: Stripe.Event) {
             const s = event.data.object;
             const orderId = s.metadata?.orderId;
             if (!orderId || !mongoose.isValidObjectId(orderId)) return;
-            if (s.payment_status !== "paid") return; // гроші ще не надійшли
+            if (s.payment_status !== "paid") return;
 
             await markOrderPaid(orderId, {
                 amountTotal: s.amount_total,

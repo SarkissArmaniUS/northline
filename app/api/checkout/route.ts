@@ -16,7 +16,7 @@ const bodySchema = z.object({
 
 export async function POST(req: Request) {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-    const limit = await rateLimit(`checkout:${ip}`, 10, 60_000); // 10 запитів на хвилину з однієї адреси
+    const limit = await rateLimit(`checkout:${ip}`, 10, 60_000);
     if (!limit.ok) {
         return NextResponse.json(
             { error: "Too many requests. Please try again shortly." },

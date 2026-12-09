@@ -7,7 +7,6 @@ import { findDemoSku } from "@/server/modules/products/product.service";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-    // 303 перетворює POST на GET, тож браузер без проблем переходить за адресою
     const redirectTo = (target: string) => NextResponse.redirect(new URL(target, req.url), 303);
 
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";

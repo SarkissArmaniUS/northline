@@ -8,7 +8,7 @@ import { cancelPendingOrder, markOrderShipped } from "@/server/modules/orders/or
 const idSchema = z.string().regex(/^[a-f\d]{24}$/i);
 
 export async function shipOrderAction(formData: FormData) {
-    await requireAdmin(); // серверні дії це публічні ендпоінти, тому перевіряємо роль і тут
+    await requireAdmin();
     const id = idSchema.safeParse(formData.get("orderId"));
     if (!id.success) return;
     await markOrderShipped(id.data);
@@ -19,6 +19,6 @@ export async function cancelOrderAction(formData: FormData) {
     await requireAdmin();
     const id = idSchema.safeParse(formData.get("orderId"));
     if (!id.success) return;
-    await cancelPendingOrder(id.data); // скасовує лише pending і повертає склад
+    await cancelPendingOrder(id.data);
     revalidatePath("/admin", "layout");
 }

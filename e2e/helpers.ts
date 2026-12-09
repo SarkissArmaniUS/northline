@@ -97,7 +97,6 @@ export function signedEvent(type: string, object: Record<string, unknown>) {
 }
 
 // ---------- Network ----------
-// Ліміт запитів рахується за IP із x-forwarded-for, тож кожен тест бере свій
 export function uniqueIp() {
     const r = () => Math.floor(Math.random() * 250) + 1;
     return `10.${r()}.${r()}.${r()}`;

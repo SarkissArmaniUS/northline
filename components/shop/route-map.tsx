@@ -38,11 +38,11 @@ const CONTOURS = HILLS.flatMap((h) =>
 );
 
 const LAKE = blob(700, 398, 78, 20, 4);
-// Основна течія: від джерела вгорі через долину до озера, перетинає маршрут біля x≈650
+
 const RIVER = "M600 -10 C 650 20, 660 60, 620 95 S 560 150, 610 190 S 680 230, 640 265 S 640 315, 690 345 S 705 365, 700 380";
-// Витік з озера, звивається вправо
+
 const OUTFLOW = "M772 398 C 840 372, 900 428, 980 404 S 1100 372, 1200 400";
-// Притока від правої гори
+
 const TRIBUTARY = "M965 262 C 930 300, 890 300, 870 340 S 840 372, 850 392";
 
 const GRID_X = Array.from({ length: W / 100 - 1 }, (_, i) => (i + 1) * 100);
@@ -88,7 +88,7 @@ export function RouteMap() {
                     strokeLinecap="round"
                     vectorEffect="non-scaling-stroke"
                 />
-                {/* Без vectorEffect: разом з анімацією довжини він дає недомальований кінець лінії */}
+
                 <motion.path
                     d={PATH}
                     className="stroke-accent"

@@ -12,7 +12,6 @@ export function slugify(input: string) {
         .replace(/-+$/g, "");
 }
 
-// "40, 41 42" -> [40, 41, 42]. Некоректний ввід дає порожній масив.
 export function parseSizes(input: string): number[] {
     const sizes = input.split(/[\s,]+/).filter(Boolean).map(Number);
     if (sizes.length === 0 || !sizes.every((n) => Number.isInteger(n) && n >= 30 && n <= 55)) return [];
@@ -88,8 +87,6 @@ export const productEditSchema = z
 
 export type ProductEditData = z.output<typeof productEditSchema>;
 
-// Поля форми "stock:<sku>" (нове значення) і "orig:<sku>" (значення, яке було на момент відкриття форми).
-// Повертає різницю лише для змінених розмірів, або null, якщо ввід некоректний.
 export function parseStockChanges(values: Record<string, string>): { sku: string; delta: number }[] | null {
     const changes: { sku: string; delta: number }[] = [];
     for (const [key, raw] of Object.entries(values)) {
