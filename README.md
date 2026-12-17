@@ -27,7 +27,7 @@ A full-stack e-commerce store for a fictional footwear brand, built as a portfol
 - Cart stored in `localStorage`, validated with Zod when read back
 - Responsive layout with a mobile menu, loading skeletons and branded 404 / error pages
 - SEO at the markup level: per-page metadata, OpenGraph image, canonical URLs, JSON-LD `Product` schema, `sitemap.xml` and `robots.txt`
-- Two languages: English at `/` and French at `/fr` (see below), with `hreflang` alternates and a language switcher
+- Three languages: English at `/`, French at `/fr` and German at `/de` (see below), with `hreflang` alternates and a language switcher
 
 **Checkout and payments**
 - Stripe Checkout (hosted page), guest checkout and signed-in checkout
@@ -70,12 +70,12 @@ flowchart LR
 
 ```
 app/                  routes, pages, route handlers (thin)
-  [lang]/(shop)/      storefront, cart, account, login (en | fr)
+  [lang]/(shop)/      storefront, cart, account, login (en | fr | de)
   [lang]/(admin)/admin/  admin panel (English only)
   api/                checkout, Stripe webhook, auth
 components/           UI (shop, cart, auth)
-i18n/                 locales, dictionaries (en, fr), locale-aware Link, helpers
-proxy.ts              serves English at "/" by rewriting to /en, keeps /fr as is
+i18n/                 locales, dictionaries (en, fr, de), locale-aware Link, helpers
+proxy.ts              serves English at "/" by rewriting to /en, keeps /fr and /de as is
 server/
   lib/                db connection, auth, Stripe client, rate limiter, role guard
   modules/
@@ -88,7 +88,7 @@ scripts/              seed data, make-admin
 
 ## Languages
 
-English is served from `/` and French from `/fr`. Every page lives under `app/[lang]`; `proxy.ts` rewrites unprefixed URLs to the English routes and redirects `/en/...` back to the canonical unprefixed URL.
+English is served from `/`, French from `/fr` and German from `/de`. Every page lives under `app/[lang]`; `proxy.ts` rewrites unprefixed URLs to the English routes and redirects `/en/...` back to the canonical unprefixed URL.
 
 - Dictionaries are typed TypeScript objects (`i18n/dictionaries`), so a missing French key is a compile error. A unit test also checks that both languages use the same placeholders.
 - Server components read the locale from the `[lang]` root param (`next/root-params`); client components use a small provider.
@@ -96,7 +96,7 @@ English is served from `/` and French from `/fr`. Every page lives under `app/[l
 - Stripe Checkout opens in the customer's language and returns to the matching success or cart page.
 - Seeded product descriptions are translated in code (`product-copy.ts`); products added in the admin panel fall back to the English text. The admin panel itself stays in English.
 
-Adding a language means one new dictionary, one new collections file and an entry in `LOCALES`.
+Adding a language means one new dictionary, one new collections file, product descriptions and an entry in `LOCALES`.
 
 ## How a payment works
 
