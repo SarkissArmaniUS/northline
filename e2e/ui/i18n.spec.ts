@@ -19,6 +19,12 @@ test.describe("languages", () => {
         await expect(page.locator("header").getByRole("link", { name: /^Warenkorb/ })).toBeVisible();
     });
 
+    test("Italian is served from /it", async ({ page }) => {
+        await page.goto("/it");
+        await expect(page.locator("html")).toHaveAttribute("lang", "it");
+        await expect(page.locator("header").getByRole("link", { name: /^Carrello/ })).toBeVisible();
+    });
+
     test("French links keep the visitor in French", async ({ page }) => {
         await page.goto("/fr");
         await page.locator("header nav").getByRole("link", { name: "Boutique" }).click();

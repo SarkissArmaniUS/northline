@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/config";
 import type { Category } from "../products/product.model";
 import { COLLECTIONS_DE } from "./collections.de";
 import { COLLECTIONS_FR } from "./collections.fr";
+import { COLLECTIONS_IT } from "./collections.it";
 
 export type Stop = {
     label: string;
@@ -91,6 +92,7 @@ export function getCollection(locale: Locale, category: Category): CollectionCon
         en: COLLECTIONS,
         fr: COLLECTIONS_FR,
         de: COLLECTIONS_DE,
+        it: COLLECTIONS_IT,
     };
     return byLocale[locale][category];
 }

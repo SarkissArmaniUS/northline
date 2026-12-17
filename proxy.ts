@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, hasLocale } from "@/i18n/config";
 
 /**
- * English is served from "/" and every other language from its own prefix (/fr, /de).
+ * English is served from "/" and every other language from its own prefix (/fr, /de, /it).
  * Internally every page lives under app/[lang], so unprefixed URLs are rewritten to /en.
  */
 export function proxy(request: NextRequest) {

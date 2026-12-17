@@ -6,7 +6,7 @@ import { COLLECTIONS, getCollection } from "@/server/modules/collections/collect
 import { productDescription } from "@/server/modules/products/product-copy";
 import { CATEGORIES } from "@/server/modules/products/product.model";
 
-const TRANSLATED: Locale[] = ["fr", "de"];
+const TRANSLATED: Locale[] = ["fr", "de", "it"];
 
 describe("localizePath", () => {
     it("keeps English at the site root", () => {
@@ -20,6 +20,7 @@ describe("localizePath", () => {
         expect(localizePath("fr", "/products?category=running")).toBe("/fr/products?category=running");
         expect(localizePath("fr", "/#route")).toBe("/fr#route");
         expect(localizePath("de", "/products")).toBe("/de/products");
+        expect(localizePath("it", "/products")).toBe("/it/products");
     });
 
     it("does not double-prefix and leaves API, anchors and external URLs alone", () => {
@@ -44,6 +45,7 @@ describe("stripLocale", () => {
         expect(stripLocale("/design").locale).toBe("en");
         expect(hasLocale("fr")).toBe(true);
         expect(hasLocale("de")).toBe(true);
+        expect(hasLocale("it")).toBe(true);
         expect(hasLocale("es")).toBe(false);
     });
 });
@@ -76,6 +78,7 @@ describe("fmt", () => {
     it("fills placeholders", () => {
         expect(fmt(dictionaries.fr.cart.size, { size: 42 })).toBe("Taille EU 42");
         expect(fmt(dictionaries.de.cart.size, { size: 42 })).toBe("Größe EU 42");
+        expect(fmt(dictionaries.it.cart.size, { size: 42 })).toBe("Taglia EU 42");
     });
 });
 
