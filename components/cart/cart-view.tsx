@@ -1,13 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { useCart } from "./use-cart";
 import { MAX_QTY } from "./cart-store";
-import { formatPrice } from "@/components/shop/product-card";
+import { formatPrice } from "@/components/shop/format-price";
 import { ProductImage } from "@/components/shop/product-image";
+import { useDict, useLocale } from "@/i18n/locale-provider";
+import { fmt } from "@/i18n/format";
 
 export function CartView() {
+    const dict = useDict();
+    const locale = useLocale();
     const { items, subtotalCents, setQty, removeItem } = useCart();
 
     const [loading, setLoading] = useState(false);
@@ -20,13 +24,13 @@ export function CartView() {
             const res = await fetch("/api/checkout", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ items: items.map((i) => ({ sku: i.sku, qty: i.qty })) }),
+                body: JSON.stringify({ items: items.map((i) => ({ sku: i.sku, qty: i.qty })), locale }),
             });
             const data = await res.json();
-            if (!res.ok || !data.url) throw new Error(data.error ?? "Checkout failed");
+            if (!res.ok || !data.url) throw new Error(data.error ?? dict.cart.failed);
             window.location.href = data.url;
         } catch (e) {
-            setError(e instanceof Error ? e.message : "Checkout failed");
+            setError(e instanceof Error ? e.message : dict.cart.failed);
             setLoading(false);
         }
     }
@@ -34,9 +38,9 @@ export function CartView() {
     if (items.length === 0) {
         return (
             <div className="mt-12">
-                <p className="text-muted">Your cart is empty.</p>
+                <p className="text-muted">{dict.cart.empty}</p>
                 <Link href="/products" className="mt-6 inline-block underline underline-offset-4">
-                    Continue shopping
+                    {dict.cart.continue}
                 </Link>
             </div>
         );
@@ -56,16 +60,16 @@ export function CartView() {
                                     <Link href={`/products/${item.slug}`} className="font-display text-3xl leading-none hover:text-accent">
                                         {item.name}
                                     </Link>
-                                    <p className="mt-1 text-sm text-muted">Size EU {item.size}</p>
+                                    <p className="mt-1 text-sm text-muted">{fmt(dict.cart.size, { size: item.size })}</p>
                                 </div>
-                                <p className="text-sm">{formatPrice(item.priceCents * item.qty, item.currency)}</p>
+                                <p className="text-sm">{formatPrice(item.priceCents * item.qty, item.currency, locale)}</p>
                             </div>
 
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center border border-line text-sm">
                                     <button
                                         type="button"
-                                        aria-label={`Decrease quantity of ${item.name}`}
+                                        aria-label={fmt(dict.cart.decrease, { name: item.name })}
                                         onClick={() => setQty(item.sku, item.qty - 1)}
                                         className="px-3 py-2 hover:bg-paper-2"
                                     >
@@ -74,7 +78,7 @@ export function CartView() {
                                     <span className="min-w-8 text-center" aria-live="polite">{item.qty}</span>
                                     <button
                                         type="button"
-                                        aria-label={`Increase quantity of ${item.name}`}
+                                        aria-label={fmt(dict.cart.increase, { name: item.name })}
                                         disabled={item.qty >= MAX_QTY}
                                         onClick={() => setQty(item.sku, item.qty + 1)}
                                         className="px-3 py-2 hover:bg-paper-2 disabled:text-line"
@@ -83,7 +87,7 @@ export function CartView() {
                                     </button>
                                 </div>
                                 <button type="button" onClick={() => removeItem(item.sku)} className="text-sm text-muted underline underline-offset-4 hover:text-accent">
-                                    Remove
+                                    {dict.cart.remove}
                                 </button>
                             </div>
                         </div>
@@ -92,22 +96,22 @@ export function CartView() {
             </ul>
 
             <aside className="h-fit border border-line p-6">
-                <p className="text-sm text-muted">Summary</p>
+                <p className="text-sm text-muted">{dict.cart.summary}</p>
                 <div className="mt-6 flex justify-between text-sm">
-                    <span>Subtotal</span>
-                    <span>{formatPrice(subtotalCents, items[0].currency)}</span>
+                    <span>{dict.cart.subtotal}</span>
+                    <span>{formatPrice(subtotalCents, items[0].currency, locale)}</span>
                 </div>
-                <p className="mt-2 text-xs text-muted">Shipping and taxes are calculated at checkout.</p>
+                <p className="mt-2 text-xs text-muted">{dict.cart.shippingNote}</p>
                 <button
                     type="button"
                     onClick={handleCheckout}
                     disabled={loading}
                     className="mt-6 w-full bg-ink py-4 text-sm text-paper transition-colors hover:bg-accent hover:text-ink disabled:cursor-wait disabled:bg-line disabled:text-muted"
                 >
-                    {loading ? "Redirecting..." : "Checkout"}
+                    {loading ? dict.cart.redirecting : dict.cart.checkout}
                 </button>
                 <p className="mt-3 text-xs text-muted">
-                    Test mode: card 4242 4242 4242 4242, any future date, any CVC.
+                    {dict.cart.testNote}
                 </p>
                 {error && <p role="alert" className="mt-3 text-sm text-accent">{error}</p>}
             </aside>

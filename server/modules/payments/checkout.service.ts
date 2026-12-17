@@ -1,8 +1,14 @@
+import { localizePath, type Locale } from "@/i18n/config";
 import { stripe } from "../../lib/stripe";
 import { Order } from "../orders/order.model";
 import { cancelPendingOrder, createPendingOrder, type Line } from "../orders/order.service";
 
-export async function createCheckoutSession(lines: Line[], userId?: string, email?: string): Promise<string> {
+export async function createCheckoutSession(
+    lines: Line[],
+    userId?: string,
+    email?: string,
+    locale: Locale = "en",
+): Promise<string> {
     const order = await createPendingOrder(lines, userId);
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
@@ -10,6 +16,7 @@ export async function createCheckoutSession(lines: Line[], userId?: string, emai
         const session = await stripe.checkout.sessions.create(
             {
                 mode: "payment",
+                locale,
                 allowed_payment_method_types: ["card"],
                 adaptive_pricing: { enabled: false },
                 client_reference_id: order.id,
@@ -23,8 +30,8 @@ export async function createCheckoutSession(lines: Line[], userId?: string, emai
                         product_data: { name: `${i.name} / EU ${i.size}` },
                     },
                 })),
-                success_url: `${appUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-                cancel_url: `${appUrl}/cart`,
+                success_url: `${appUrl}${localizePath(locale, "/checkout/success")}?session_id={CHECKOUT_SESSION_ID}`,
+                cancel_url: `${appUrl}${localizePath(locale, "/cart")}`,
                 expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
             },
             { idempotencyKey: `checkout-${order.id}` },

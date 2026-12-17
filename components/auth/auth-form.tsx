@@ -1,15 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "./auth-client";
+import { useDict } from "@/i18n/locale-provider";
 
 const inputClass =
     "mt-2 w-full border border-line bg-transparent px-4 py-3 text-sm outline-none transition-colors focus:border-ink";
 
 export function AuthForm({ mode, next }: { mode: "login" | "register"; next: string }) {
     const router = useRouter();
+    const dict = useDict();
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const isRegister = mode === "register";
@@ -29,7 +31,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
             : await authClient.signIn.email({ email, password });
 
         if (result.error) {
-            setError(result.error.message ?? "Something went wrong. Please try again.");
+            setError(result.error.message ?? dict.auth.genericError);
             setLoading(false);
             return;
         }
@@ -41,16 +43,16 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
         <form onSubmit={onSubmit} className="mt-10 max-w-sm space-y-6">
             {isRegister && (
                 <label className="block text-xs uppercase tracking-[0.2em] text-muted">
-                    Name
+                    {dict.auth.name}
                     <input name="name" type="text" required autoComplete="name" className={inputClass} />
                 </label>
             )}
             <label className="block text-xs uppercase tracking-[0.2em] text-muted">
-                Email
+                {dict.auth.email}
                 <input name="email" type="email" required autoComplete="email" className={inputClass} />
             </label>
             <label className="block text-xs uppercase tracking-[0.2em] text-muted">
-                Password
+                {dict.auth.password}
                 <input
                     name="password"
                     type="password"
@@ -72,16 +74,16 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
                 disabled={loading}
                 className="w-full bg-ink py-4 text-sm text-paper transition-colors hover:bg-accent disabled:cursor-wait disabled:bg-line disabled:text-muted"
             >
-                {loading ? "Please wait..." : isRegister ? "Create account" : "Sign in"}
+                {loading ? dict.auth.wait : isRegister ? dict.auth.createTitle : dict.auth.signInTitle}
             </button>
 
             <p className="text-sm text-muted">
-                {isRegister ? "Already have an account? " : "New here? "}
+                {isRegister ? dict.auth.haveAccount : dict.auth.newHere}{" "}
                 <Link
                     href={`${isRegister ? "/login" : "/register"}?next=${encodeURIComponent(next)}`}
                     className="text-ink underline underline-offset-4"
                 >
-                    {isRegister ? "Sign in" : "Create an account"}
+                    {isRegister ? dict.auth.signInTitle : dict.auth.createLink}
                 </Link>
             </p>
         </form>

@@ -1,12 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ProductDTO } from "@/server/modules/products/product.service";
-import { formatPrice } from "./product-card";
+import { formatPrice } from "./format-price";
 import { ProductImage } from "./product-image";
+import { useDict, useLocale } from "@/i18n/locale-provider";
 
 export function ProductCarousel({ products }: { products: ProductDTO[] }) {
+    const dict = useDict();
+    const locale = useLocale();
     const scroller = useRef<HTMLUListElement>(null);
     const [active, setActive] = useState(0);
 
@@ -65,8 +68,8 @@ export function ProductCarousel({ products }: { products: ProductDTO[] }) {
                             </div>
                             <ProductImage src={p.images[0]} alt={p.name} slug={p.slug} sizes="260px" />
                             <div className="flex items-baseline justify-between px-1 pt-3 text-sm">
-                                <span className="capitalize text-muted">{p.category}</span>
-                                <span>{formatPrice(p.priceCents, p.currency)}</span>
+                                <span className="text-muted">{dict.categories[p.category]}</span>
+                                <span>{formatPrice(p.priceCents, p.currency, locale)}</span>
                             </div>
                         </Link>
                     </li>
@@ -74,11 +77,11 @@ export function ProductCarousel({ products }: { products: ProductDTO[] }) {
             </ul>
 
             <div className="mx-auto flex max-w-[1600px] items-center justify-between px-6">
-                <p className="text-sm text-muted">Most popular right now</p>
+                <p className="text-sm text-muted">{dict.popular.mostPopular}</p>
                 <div className="flex gap-3">
                     <button
                         type="button"
-                        aria-label="Previous shoes"
+                        aria-label={dict.popular.previous}
                         onClick={() => scrollByCard(-1)}
                         className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-paper shadow-md transition-colors hover:bg-accent focus-visible:bg-accent"
                     >
@@ -86,7 +89,7 @@ export function ProductCarousel({ products }: { products: ProductDTO[] }) {
                     </button>
                     <button
                         type="button"
-                        aria-label="Next shoes"
+                        aria-label={dict.popular.next}
                         onClick={() => scrollByCard(1)}
                         className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-paper shadow-md transition-colors hover:bg-accent focus-visible:bg-accent"
                     >

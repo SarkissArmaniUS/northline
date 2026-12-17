@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { hasLocale, localizePath, stripLocale } from "@/i18n/config";
+import { dictionaries } from "@/i18n/dictionaries";
+import { fmt } from "@/i18n/format";
+import { COLLECTIONS, getCollection } from "@/server/modules/collections/collections";
+import { productDescription } from "@/server/modules/products/product-copy";
+import { CATEGORIES } from "@/server/modules/products/product.model";
+
+describe("localizePath", () => {
+    it("keeps English at the site root", () => {
+        expect(localizePath("en", "/")).toBe("/");
+        expect(localizePath("en", "/products?category=running")).toBe("/products?category=running");
+    });
+
+    it("prefixes French paths and keeps query and hash", () => {
+        expect(localizePath("fr", "/")).toBe("/fr");
+        expect(localizePath("fr", "/products")).toBe("/fr/products");
+        expect(localizePath("fr", "/products?category=running")).toBe("/fr/products?category=running");
+        expect(localizePath("fr", "/#route")).toBe("/fr#route");
+    });
+
+    it("does not double-prefix and leaves API, anchors and external URLs alone", () => {
+        expect(localizePath("fr", "/fr/cart")).toBe("/fr/cart");
+        expect(localizePath("fr", "/api/checkout")).toBe("/api/checkout");
+        expect(localizePath("fr", "#essentials")).toBe("#essentials");
+        expect(localizePath("fr", "https://example.com")).toBe("https://example.com");
+        expect(localizePath("fr", "//evil.example")).toBe("//evil.example");
+    });
+});
+
+describe("stripLocale", () => {
+    it("separates the locale from the path", () => {
+        expect(stripLocale("/fr/products")).toEqual({ locale: "fr", path: "/products" });
+        expect(stripLocale("/fr")).toEqual({ locale: "fr", path: "/" });
+        expect(stripLocale("/products")).toEqual({ locale: "en", path: "/products" });
+        expect(stripLocale("/")).toEqual({ locale: "en", path: "/" });
+    });
+
+    it("does not mistake a path that merely starts with a locale code", () => {
+        expect(stripLocale("/frost").locale).toBe("en");
+        expect(hasLocale("fr")).toBe(true);
+        expect(hasLocale("de")).toBe(false);
+    });
+});
+
+function leaves(obj: unknown, prefix = ""): [string, string][] {
+    if (typeof obj === "string") return [[prefix, obj]];
+    if (Array.isArray(obj)) return obj.flatMap((v, i) => leaves(v, `${prefix}[${i}]`));
+    return Object.entries(obj as Record<string, unknown>).flatMap(([k, v]) => leaves(v, prefix ? `${prefix}.${k}` : k));
+}
+
+describe("dictionaries", () => {
+    const en = leaves(dictionaries.en);
+    const fr = leaves(dictionaries.fr);
+
+    it("French has exactly the same keys as English", () => {
+        expect(fr.map(([k]) => k)).toEqual(en.map(([k]) => k));
+    });
+
+    it("has no empty strings", () => {
+        for (const [key, value] of fr) expect(value.trim(), key).not.toBe("");
+    });
+
+    it("uses the same {placeholders} in both languages", () => {
+        const names = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+        en.forEach(([key, value], i) => expect(names(fr[i][1]), key).toEqual(names(value)));
+    });
+
+    it("fmt fills placeholders", () => {
+        expect(fmt(dictionaries.fr.cart.size, { size: 42 })).toBe("Taille EU 42");
+    });
+});
+
+describe("French content", () => {
+    it("has a French collection that mirrors the English structure", () => {
+        for (const c of CATEGORIES) {
+            const en = COLLECTIONS[c];
+            const fr = getCollection("fr", c);
+            expect(fr.crossLink.category).toBe(en.crossLink.category);
+            expect(fr.heroImage).toBe(en.heroImage);
+            expect(fr.guide.stops.map((s) => [s.slug, s.kind])).toEqual(en.guide.stops.map((s) => [s.slug, s.kind]));
+            expect(fr.title).not.toBe("");
+        }
+    });
+
+    it("translates seeded product descriptions and falls back to English otherwise", () => {
+        expect(productDescription("fr", { slug: "tempo-01", description: "x" })).toContain("route");
+        expect(productDescription("fr", { slug: "new-admin-product", description: "Custom text" })).toBe("Custom text");
+        expect(productDescription("en", { slug: "tempo-01", description: "Original" })).toBe("Original");
+    });
+});

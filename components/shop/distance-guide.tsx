@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/link";
 import type { CollectionConfig } from "@/server/modules/collections/collections";
 
 const FROST = Array.from({ length: 46 }, (_, i) => {

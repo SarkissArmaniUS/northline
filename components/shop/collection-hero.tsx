@@ -1,15 +1,18 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/link";
+import { getDict } from "@/i18n/server";
 import { Contours } from "@/components/ui/contours";
 import type { CollectionConfig } from "@/server/modules/collections/collections";
 
-export function CollectionHero({ config }: { config: CollectionConfig }) {
+export async function CollectionHero({ config }: { config: CollectionConfig }) {
+    const { dict } = await getDict();
+
     return (
         <section className="relative overflow-hidden border-b border-line bg-paper-2">
             <div className="relative z-10 mx-auto max-w-[1600px] px-6 pb-10 pt-14 md:pb-24 md:pt-24 lg:px-20">
                 <p className="text-sm text-muted">
                     <Link href="/products" className="hover:text-ink">
-                        Collections
+                        {dict.collection.collections}
                     </Link>{" "}
                     / {config.title}
                 </p>

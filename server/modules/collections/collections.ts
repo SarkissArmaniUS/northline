@@ -1,4 +1,6 @@
+import type { Locale } from "@/i18n/config";
 import type { Category } from "../products/product.model";
+import { COLLECTIONS_FR } from "./collections.fr";
 
 export type Stop = {
     label: string;
@@ -83,3 +85,6 @@ export const COLLECTIONS: Record<Category, CollectionConfig> = {
         },
     },
 };
+export function getCollection(locale: Locale, category: Category): CollectionConfig {
+    return (locale === "fr" ? COLLECTIONS_FR : COLLECTIONS)[category];
+}

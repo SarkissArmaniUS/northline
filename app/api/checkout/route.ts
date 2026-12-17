@@ -4,6 +4,7 @@ import { CheckoutError } from "@/server/modules/orders/order.service";
 import { createCheckoutSession } from "@/server/modules/payments/checkout.service";
 import { auth } from "@/server/lib/auth";
 import { rateLimit } from "@/server/lib/rate-limit";
+import { LOCALES } from "@/i18n/config";
 
 export const runtime = "nodejs";
 
@@ -12,6 +13,7 @@ const bodySchema = z.object({
         .array(z.object({ sku: z.string().min(1).max(64), qty: z.number().int().min(1).max(10) }))
         .min(1)
         .max(20),
+    locale: z.enum(LOCALES).default("en"),
 });
 
 export async function POST(req: Request) {
@@ -36,7 +38,7 @@ export async function POST(req: Request) {
 
     try {
         const session = await auth.api.getSession({ headers: req.headers });
-        const url = await createCheckoutSession(lines, session?.user.id, session?.user.email);
+        const url = await createCheckoutSession(lines, session?.user.id, session?.user.email, parsed.data.locale);
         return NextResponse.json({ url });
     } catch (e) {
         if (e instanceof CheckoutError) {

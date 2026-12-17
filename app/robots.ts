@@ -4,7 +4,7 @@ const base = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replac
 
 export default function robots(): MetadataRoute.Robots {
     return {
-        rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/admin", "/cart", "/checkout/"] }],
+        rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/admin", "/cart", "/checkout/", "/fr/cart", "/fr/checkout/", "/fr/account", "/account"] }],
         sitemap: `${base}/sitemap.xml`,
     };
 }
