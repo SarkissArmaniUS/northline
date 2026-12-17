@@ -1,9 +1,9 @@
-export const LOCALES = ["en", "fr"] as const;
+export const LOCALES = ["en", "fr", "de"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 
-export const INTL_LOCALE: Record<Locale, string> = { en: "en-US", fr: "fr-FR" };
-export const OG_LOCALE: Record<Locale, string> = { en: "en_US", fr: "fr_FR" };
+export const INTL_LOCALE: Record<Locale, string> = { en: "en-US", fr: "fr-FR", de: "de-DE" };
+export const OG_LOCALE: Record<Locale, string> = { en: "en_US", fr: "fr_FR", de: "de_DE" };
 
 export function hasLocale(value: string): value is Locale {
     return (LOCALES as readonly string[]).includes(value);

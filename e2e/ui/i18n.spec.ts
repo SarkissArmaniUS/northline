@@ -13,6 +13,12 @@ test.describe("languages", () => {
         await expect(page.locator("header").getByRole("link", { name: /^Panier/ })).toBeVisible();
     });
 
+    test("German is served from /de", async ({ page }) => {
+        await page.goto("/de");
+        await expect(page.locator("html")).toHaveAttribute("lang", "de");
+        await expect(page.locator("header").getByRole("link", { name: /^Warenkorb/ })).toBeVisible();
+    });
+
     test("French links keep the visitor in French", async ({ page }) => {
         await page.goto("/fr");
         await page.locator("header nav").getByRole("link", { name: "Boutique" }).click();
