@@ -1,9 +1,13 @@
-import Link from "next/link";
+import Link from "@/i18n/link";
+import { getDict } from "@/i18n/server";
+import { productDescription } from "@/server/modules/products/product-copy";
 import type { ProductDTO } from "@/server/modules/products/product.service";
-import { formatPrice } from "./product-card";
+import { formatPrice } from "./format-price";
 import { ProductImage } from "./product-image";
 
-export function CollectionCard({ product }: { product: ProductDTO }) {
+export async function CollectionCard({ product }: { product: ProductDTO }) {
+    const { locale, dict } = await getDict();
+
     return (
         <Link
             href={`/products/${product.slug}`}
@@ -17,11 +21,11 @@ export function CollectionCard({ product }: { product: ProductDTO }) {
             />
             <div className="flex flex-1 flex-col items-center px-2 pb-3 pt-4 text-center">
                 <h3 className="font-semibold">{product.name}</h3>
-                <p className="mt-1 line-clamp-2 text-sm text-muted">{product.description}</p>
+                <p className="mt-1 line-clamp-2 text-sm text-muted">{productDescription(locale, product)}</p>
                 <div className="mt-auto flex flex-col items-center pt-3">
-                    <p className="text-sm">{formatPrice(product.priceCents, product.currency)}</p>
+                    <p className="text-sm">{formatPrice(product.priceCents, product.currency, locale)}</p>
                     <span className="mt-3 rounded-full bg-ink px-5 py-2 text-[11px] uppercase tracking-wide text-paper transition-colors group-hover:bg-accent group-hover:text-ink">
-                        Shop now
+                        {dict.collection.shopNow}
                     </span>
                 </div>
             </div>

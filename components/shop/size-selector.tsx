@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useCart } from "@/components/cart/use-cart";
+import { useDict } from "@/i18n/locale-provider";
 
 type Variant = { sku: string; size: number; stock: number };
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function SizeSelector({ product, variants }: Props) {
+    const dict = useDict();
     const [selected, setSelected] = useState<string | null>(null);
     const [added, setAdded] = useState(false);
     const { addItem } = useCart();
@@ -33,7 +35,7 @@ export function SizeSelector({ product, variants }: Props) {
 
     return (
         <div>
-            <p className="mb-3 text-xs uppercase tracking-[0.2em] text-muted">Select size (EU)</p>
+            <p className="mb-3 text-xs uppercase tracking-[0.2em] text-muted">{dict.product.selectSize}</p>
             <div className="grid grid-cols-5 gap-2">
                 {variants.map((v) => (
                     <button
@@ -57,7 +59,7 @@ export function SizeSelector({ product, variants }: Props) {
                 onClick={handleAdd}
                 className="mt-8 w-full bg-ink py-4 text-sm text-paper transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
             >
-                {added ? "Added to cart" : variant ? "Add to cart" : "Select a size"}
+                {added ? dict.product.added : variant ? dict.product.add : dict.product.pickSize}
             </button>
         </div>
     );

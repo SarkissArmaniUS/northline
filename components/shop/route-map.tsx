@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { useDict } from "@/i18n/locale-provider";
 
 const W = 1200;
 const H = 440;
@@ -9,11 +10,11 @@ const DRAW_DELAY = 0.6;
 const DRAW_TIME = 2.4;
 
 const MARKS = [
-    { name: "Trailhead", km: "0 km", x: 40, y: 380, at: 0, pos: "bottom-full mb-2 left-0" },
-    { name: "Cairn", km: "9 km", x: 430, y: 215, at: 0.36, pos: "bottom-full mb-2 left-1/2 -translate-x-1/2" },
-    { name: "Ridge", km: "16 km", x: 790, y: 270, at: 0.67, pos: "top-full mt-2 left-1/2 -translate-x-1/2" },
-    { name: "Home", km: "24 km", x: 1160, y: 110, at: 1, pos: "bottom-full mb-2 right-0 text-right" },
-];
+    { id: "trailhead", km: "0 km", x: 40, y: 380, at: 0, pos: "bottom-full mb-2 left-0" },
+    { id: "cairn", km: "9 km", x: 430, y: 215, at: 0.36, pos: "bottom-full mb-2 left-1/2 -translate-x-1/2" },
+    { id: "ridge", km: "16 km", x: 790, y: 270, at: 0.67, pos: "top-full mt-2 left-1/2 -translate-x-1/2" },
+    { id: "home", km: "24 km", x: 1160, y: 110, at: 1, pos: "bottom-full mb-2 right-0 text-right" },
+] as const;
 
 function blob(cx: number, cy: number, rx: number, ry: number, seed: number) {
     const points = Array.from({ length: 72 }, (_, i) => {
@@ -50,11 +51,12 @@ const GRID_Y = Array.from({ length: 4 }, (_, i) => (i + 1) * 88);
 
 export function RouteMap() {
     const reduce = useReducedMotion();
+    const dict = useDict();
 
     return (
         <div
             role="img"
-            aria-label="Illustrated topographic map of a route from the trailhead to home"
+            aria-label={dict.route.mapAlt}
             className="relative mt-14 aspect-[1200/440] w-full overflow-hidden border border-line bg-paper-2/40"
         >
             <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" fill="none" aria-hidden>
@@ -111,7 +113,7 @@ export function RouteMap() {
 
             {MARKS.map((m) => (
                 <div
-                    key={m.name}
+                    key={m.id}
                     className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2"
                     style={{ left: `${(m.x / W) * 100}%`, top: `${(m.y / H) * 100}%` }}
                 >
@@ -122,10 +124,10 @@ export function RouteMap() {
                         transition={{ delay: DRAW_DELAY + m.at * DRAW_TIME, duration: 0.3 }}
                     >
                         <span
-                            className={`block h-3 w-3 rounded-full bg-ink ${m.name === "Home" ? "ring-4 ring-accent/40" : ""}`}
+                            className={`block h-3 w-3 rounded-full bg-ink ${m.id === "home" ? "ring-4 ring-accent/40" : ""}`}
                         />
                         <span className={`absolute whitespace-nowrap text-xs leading-tight ${m.pos}`}>
-                            <span className="block font-medium">{m.name}</span>
+                            <span className="block font-medium">{dict.route[m.id]}</span>
                             <span className="hidden text-muted sm:block">{m.km}</span>
                         </span>
                     </motion.div>

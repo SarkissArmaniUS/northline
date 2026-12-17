@@ -1,9 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/link";
+import { getDict } from "@/i18n/server";
 
-const LINES = ["The high", "Altitude series", "Elevation in", "every step"];
+export async function AlpineHero() {
+    const { dict } = await getDict();
 
-export function AlpineHero() {
     return (
         <section className="border-b border-line">
             <div className="mx-auto grid max-w-[1600px] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -16,7 +17,7 @@ export function AlpineHero() {
                     </span>
 
                     <h1 className="font-display text-[clamp(2.25rem,4.6vw,4.75rem)] uppercase leading-[0.95]">
-                        {LINES.map((line, i) => (
+                        {dict.hero.lines.map((line, i) => (
                             <span key={line} className="rise block" style={{ animationDelay: `${i * 90}ms` }}>
                                 {line}
                             </span>
@@ -24,22 +25,21 @@ export function AlpineHero() {
                     </h1>
 
                     <p className="mt-8 max-w-md text-base text-muted">
-                        Trail and everyday footwear built for cold ridgelines and long approaches. Thermal-grip
-                        outsoles, weather-sealed uppers and a fit that holds from trailhead to town.
+                        {dict.hero.body}
                     </p>
 
                     <Link
                         href="/products"
                         className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-xs uppercase tracking-wide text-paper transition-colors hover:bg-accent hover:text-ink"
                     >
-                        Discover the collection <span aria-hidden>→</span>
+                        {dict.hero.cta} <span aria-hidden>→</span>
                     </Link>
                 </div>
 
                 <div className="relative min-h-[320px] bg-glacier md:min-h-[560px]">
                     <Image
                         src="/hero/high-altitude.jpg"
-                        alt="Trail runners crossing a snow-covered mountain ridge"
+                        alt={dict.hero.alt}
                         fill
                         sizes="(min-width: 768px) 55vw, 100vw"
                         preload
@@ -48,10 +48,10 @@ export function AlpineHero() {
                         className="object-cover"
                     />
                     <span className="absolute left-4 top-4 bg-paper/80 px-2 py-1 text-[11px] uppercase tracking-wide backdrop-blur">
-                        Altitude 2,400 m
+                        {dict.hero.labelAltitude}
                     </span>
                     <span className="absolute right-4 top-4 bg-paper/80 px-2 py-1 text-[11px] uppercase tracking-wide backdrop-blur">
-                        Thermal grip pattern
+                        {dict.hero.labelGrip}
                     </span>
                 </div>
             </div>
