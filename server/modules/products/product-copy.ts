@@ -18,6 +18,14 @@ const DESCRIPTIONS: Partial<Record<Locale, Record<string, string>>> = {
         "polar-mid": "Wasserabweisender Mid-Top für kalte, nasse Tage.",
         "summit-race": "Carbon-Racer für persönliche Bestzeiten.",
     },
+    it: {
+        "ridge-runner": "Scarpa da trail leggera con intersuola in schiuma reattiva.",
+        "tempo-01": "Scarpa da strada di tutti i giorni, pensata per chilometri costanti.",
+        "harbor-low": "Low-top in pelle dalle linee pulite, per ogni giorno.",
+        meridian: "Sneaker in camoscio con suola in gomma cucita.",
+        "polar-mid": "Mid idrorepellente per giornate fredde e bagnate.",
+        "summit-race": "Racer con piastra in carbonio per i record personali.",
+    },
 };
 
 export function productDescription(locale: Locale, product: { slug: string; description: string }): string {
