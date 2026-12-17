@@ -5,7 +5,7 @@ export const WEBHOOK_SECRET = "whsec_e2e_test_secret";
 export const AUTH_SECRET = "e2e-secret-e2e-secret-e2e-secret-0123";
 export const HAS_STRIPE = /^sk_test_[A-Za-z0-9]{20,}$/.test(process.env.STRIPE_SECRET_KEY ?? "");
 
-// ---------- Data base ----------
+// ---------- Database ----------
 let client: MongoClient | undefined;
 
 export async function getDb() {

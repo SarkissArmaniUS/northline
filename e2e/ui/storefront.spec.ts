@@ -23,7 +23,7 @@ test("a customer can add a product to the cart", async ({ page }) => {
     }).toPass();
 
     await page.getByRole("button", { name: "Add to cart" }).click();
-    await expect(page.locator("header").getByRole("link", { name: /^Cart/ })).toContainText(/\(\s*1\s*\)/); // new one
+    await expect(page.locator("header").getByRole("link", { name: /^Cart/ })).toContainText(/\(\s*1\s*\)/); // cart count updates after adding an item
 
     await page.goto("/cart");
     await expect(page.getByText("E2E Runner")).toBeVisible();

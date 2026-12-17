@@ -75,22 +75,22 @@ export function ProductCarousel({ products }: { products: ProductDTO[] }) {
 
             <div className="mx-auto flex max-w-[1600px] items-center justify-between px-6">
                 <p className="text-sm text-muted">Most popular right now</p>
-                <div className="flex gap-2">
+                <div className="flex gap-3">
                     <button
                         type="button"
                         aria-label="Previous shoes"
                         onClick={() => scrollByCard(-1)}
-                        className="flex h-10 w-10 items-center justify-center rounded-full border border-line transition-colors hover:border-ink"
+                        className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-paper shadow-md transition-colors hover:bg-accent focus-visible:bg-accent"
                     >
-                        <span aria-hidden>←</span>
+                        <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
                     </button>
                     <button
                         type="button"
                         aria-label="Next shoes"
                         onClick={() => scrollByCard(1)}
-                        className="flex h-10 w-10 items-center justify-center rounded-full border border-line transition-colors hover:border-ink"
+                        className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-paper shadow-md transition-colors hover:bg-accent focus-visible:bg-accent"
                     >
-                        <span aria-hidden>→</span>
+                        <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                     </button>
                 </div>
             </div>

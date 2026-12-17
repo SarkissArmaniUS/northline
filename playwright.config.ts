@@ -30,7 +30,6 @@ export default defineConfig({
         env: {
             MONGODB_URI: process.env.MONGODB_URI_TEST ?? "",
             BETTER_AUTH_SECRET: AUTH_SECRET,
-            // STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || "sk_test_dummy",
             STRIPE_SECRET_KEY: HAS_STRIPE ? process.env.STRIPE_SECRET_KEY! : "sk_test_dummy",
             STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
             NEXT_PUBLIC_APP_URL: baseURL,
