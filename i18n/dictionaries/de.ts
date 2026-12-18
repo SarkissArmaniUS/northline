@@ -68,6 +68,7 @@ export const de: Dictionary = {
         notFound: "Produkt nicht gefunden",
         back: "Zurück zum Shop",
     },
+    gallery: { photo: "{name}, Foto {n}", enlarge: "Foto {n} vergrößern", dialog: "Fotogalerie", close: "Schließen", previous: "Vorheriges Foto", next: "Nächstes Foto", counter: "{n} von {total}", more: "+{n}" },
     collection: {
         collections: "Kollektionen",
         shopNow: "Jetzt kaufen",

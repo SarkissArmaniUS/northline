@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { EditableProduct } from "@/server/modules/products/product.admin";
 import type { FormState } from "./actions";
+import { ImagesField } from "./images-field";
 
 const inputClass =
     "mt-2 w-full border border-line bg-transparent px-4 py-3 text-sm normal-case tracking-normal text-ink outline-none transition-colors focus:border-ink";
@@ -58,11 +59,6 @@ export function EditProductForm({ product, categories, action }: Props) {
                 <input name="color" required maxLength={30} defaultValue={v.color ?? product.color} className={inputClass} />
             </label>
 
-            <label className={labelClass}>
-                Image path (optional)
-                <input name="image" placeholder="/products/name.jpg" defaultValue={v.image ?? product.image} className={inputClass} />
-            </label>
-
             <label className={`${labelClass} md:col-span-2`}>
                 Description
                 <textarea
@@ -74,6 +70,11 @@ export function EditProductForm({ product, categories, action }: Props) {
                     className={inputClass}
                 />
             </label>
+
+            <ImagesField
+                defaultImages={v.images ?? product.images.join("\n")}
+                defaultHover={v.images !== undefined ? v.hoverImage === "on" : product.hoverImage}
+            />
 
             <fieldset className="md:col-span-2">
                 <legend className={labelClass}>Stock per size</legend>

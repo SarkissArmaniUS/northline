@@ -26,7 +26,7 @@ describe("productEditSchema", () => {
         price: "165.00",
         description: "Daily road trainer built for steady miles.",
         color: "Ink",
-        image: "",
+        images: "",
     };
 
     it("converts the price to cents", () => {
@@ -37,6 +37,6 @@ describe("productEditSchema", () => {
 
     it("rejects a bad price and an external image", () => {
         expect(productEditSchema.safeParse({ ...valid, price: "abc" }).success).toBe(false);
-        expect(productEditSchema.safeParse({ ...valid, image: "https://evil.com/x.png" }).success).toBe(false);
+        expect(productEditSchema.safeParse({ ...valid, images: "https://evil.com/x.png" }).success).toBe(false);
     });
 });

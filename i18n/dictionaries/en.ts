@@ -66,6 +66,7 @@ export const en = {
         notFound: "Product not found",
         back: "Back to shop",
     },
+    gallery: { photo: "{name}, photo {n}", enlarge: "Enlarge photo {n}", dialog: "Photo gallery", close: "Close", previous: "Previous photo", next: "Next photo", counter: "{n} of {total}", more: "+{n}" },
     collection: {
         collections: "Collections",
         shopNow: "Shop now",

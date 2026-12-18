@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { createProductAction } from "./actions";
+import { ImagesField } from "./images-field";
 
 const inputClass =
     "mt-2 w-full border border-line bg-transparent px-4 py-3 text-sm normal-case tracking-normal text-ink outline-none transition-colors focus:border-ink";
@@ -62,13 +63,7 @@ export function ProductForm({ categories }: { categories: string[] }) {
                 <textarea name="description" required rows={4} maxLength={500} defaultValue={v.description ?? ""} className={inputClass} />
             </label>
 
-            <label className={`${labelClass} md:col-span-2`}>
-                Image path (optional)
-                <input name="image" placeholder="/products/tempo-02.jpg" defaultValue={v.image ?? ""} className={inputClass} />
-                <span className="mt-1 block text-xs normal-case tracking-normal">
-                    The file must exist in public/products. Leave empty to use the styled placeholder.
-                </span>
-            </label>
+            <ImagesField defaultImages={v.images ?? ""} defaultHover={v.hoverImage === "on"} />
 
             {state?.error && (
                 <p role="alert" className="text-sm text-accent md:col-span-2">

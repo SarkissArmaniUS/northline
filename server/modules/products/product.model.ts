@@ -22,6 +22,7 @@ const productSchema = new Schema(
         priceCents: { type: Number, required: true, min: 0 },
         currency: { type: String, default: "usd" },
         images: { type: [String], default: [] },
+        hoverImage: { type: Boolean, default: false },
         variants: { type: [variantSchema], default: [] },
         isActive: { type: Boolean, default: true },
     },

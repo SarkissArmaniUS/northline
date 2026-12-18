@@ -7,6 +7,7 @@ import { productDescription } from "@/server/modules/products/product-copy";
 import { formatPrice } from "@/components/shop/format-price";
 import { SizeSelector } from "@/components/shop/size-selector";
 import { getProductBySlug } from "@/server/modules/products/product.service";
+import { ProductGallery } from "@/components/shop/product-gallery";
 import { ProductImage } from "@/components/shop/product-image";
 
 const base = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -59,21 +60,25 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
     };
 
     return (
-        <section className="mx-auto grid max-w-7xl gap-12 px-6 py-16 md:grid-cols-2">
+        <section className="mx-auto grid max-w-[1400px] gap-12 px-6 py-16 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
             />
 
-            <ProductImage
-                src={product.images[0]}
-                alt={product.name}
-                slug={product.slug}
-                sizes="(min-width: 768px) 50vw, 100vw"
-                priority
-            />
+            {product.images.length > 0 ? (
+                <ProductGallery images={product.images} name={product.name} />
+            ) : (
+                <div className="w-full">
+                    <ProductImage
+                        alt={product.name}
+                        slug={product.slug}
+                        sizes="(min-width: 1024px) 45vw, 100vw"
+                    />
+                </div>
+            )}
 
-            <div className="md:pt-8">
+            <div className="lg:pt-4">
                 <p className="text-xs uppercase tracking-[0.2em] text-muted">{dict.categories[product.category]}</p>
                 <h1 className="mt-3 font-display text-5xl tracking-tight md:text-6xl">{product.name}</h1>
                 <p className="mt-4 text-lg">{formatPrice(product.priceCents, product.currency, lang)}</p>
