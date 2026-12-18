@@ -18,6 +18,7 @@ export async function CollectionCard({ product }: { product: ProductDTO }) {
                 alt={product.name}
                 slug={product.slug}
                 sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 90vw"
+                hoverSrc={product.hoverImage ? product.images[1] : undefined}
             />
             <div className="flex flex-1 flex-col items-center px-2 pb-3 pt-4 text-center">
                 <h3 className="font-semibold">{product.name}</h3>

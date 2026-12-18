@@ -20,6 +20,33 @@ export function parseSizes(input: string): number[] {
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const IMAGE_RE = /^\/products\/[\w.-]+$/;
+export const MAX_IMAGES = 8;
+
+/** One path per line (commas also work). Returns null when anything is invalid. */
+export function parseImages(input: string): string[] | null {
+    const paths = input
+        .split(/[\r\n,]+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+    if (paths.length > MAX_IMAGES || !paths.every((p) => IMAGE_RE.test(p))) return null;
+    return [...new Set(paths)];
+}
+
+const imagesField = z
+    .string()
+    .default("")
+    .refine(
+        (v) => parseImages(v) !== null,
+        `Images must be paths like /products/name.jpg, one per line, up to ${MAX_IMAGES}`,
+    );
+const hoverField = z.string().optional();
+
+/** The hover swap needs a second image, so the flag is ignored for single-image products. */
+function imageData(raw: string, hover: string | undefined) {
+    const images = parseImages(raw) ?? [];
+    return { images, hoverImage: hover === "on" && images.length >= 2 };
+}
+
 
 export const productFormSchema = z
     .object({
@@ -38,10 +65,8 @@ export const productFormSchema = z
             .int("Stock must be a whole number")
             .min(0, "Stock cannot be negative")
             .max(1000, "Stock is too large"),
-        image: z
-            .string()
-            .trim()
-            .refine((v) => v === "" || IMAGE_RE.test(v), "Image must be a path like /products/name.jpg"),
+        images: imagesField,
+        hoverImage: hoverField,
     })
     .transform((v) => ({
         name: v.name,
@@ -52,7 +77,7 @@ export const productFormSchema = z
         color: v.color,
         sizes: parseSizes(v.sizes),
         stock: v.stock,
-        image: v.image,
+        ...imageData(v.images, v.hoverImage),
     }))
     .refine((v) => SLUG_RE.test(v.slug) && v.slug.length <= 40, {
         message: "Slug: lowercase letters, digits and hyphens only, up to 40 characters",
@@ -71,10 +96,8 @@ export const productEditSchema = z
             .refine((v) => dollarsToCents(v) !== null, "Price must look like 149.90"),
         description: z.string().trim().min(10, "Description is too short").max(500, "Description is too long"),
         color: z.string().trim().min(1, "Color is required").max(30, "Color is too long"),
-        image: z
-            .string()
-            .trim()
-            .refine((v) => v === "" || IMAGE_RE.test(v), "Image must be a path like /products/name.jpg"),
+        images: imagesField,
+        hoverImage: hoverField,
     })
     .transform((v) => ({
         name: v.name,
@@ -82,7 +105,7 @@ export const productEditSchema = z
         description: v.description,
         priceCents: dollarsToCents(v.price) ?? 0,
         color: v.color,
-        image: v.image,
+        ...imageData(v.images, v.hoverImage),
     }));
 
 export type ProductEditData = z.output<typeof productEditSchema>;

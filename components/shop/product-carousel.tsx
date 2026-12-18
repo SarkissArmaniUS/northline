@@ -58,7 +58,7 @@ export function ProductCarousel({ products }: { products: ProductDTO[] }) {
                     <li key={p.id} className="w-[220px] shrink-0 snap-center md:w-[260px]">
                         <Link
                             href={`/products/${p.slug}`}
-                            className={`block rounded-xl bg-glacier p-3 ring-1 ring-ink/5 transition-transform duration-300 ${
+                            className={`group block rounded-xl bg-glacier p-3 ring-1 ring-ink/5 transition-transform duration-300 ${
                                 i === active ? "md:scale-[1.06]" : ""
                             }`}
                         >
@@ -66,7 +66,13 @@ export function ProductCarousel({ products }: { products: ProductDTO[] }) {
                                 <span>{p.name}</span>
                                 <span aria-hidden>→</span>
                             </div>
-                            <ProductImage src={p.images[0]} alt={p.name} slug={p.slug} sizes="260px" />
+                            <ProductImage
+                                src={p.images[0]}
+                                alt={p.name}
+                                slug={p.slug}
+                                sizes="260px"
+                                hoverSrc={p.hoverImage ? p.images[1] : undefined}
+                            />
                             <div className="flex items-baseline justify-between px-1 pt-3 text-sm">
                                 <span className="text-muted">{dict.categories[p.category]}</span>
                                 <span>{formatPrice(p.priceCents, p.currency, locale)}</span>

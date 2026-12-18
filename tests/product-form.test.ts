@@ -11,7 +11,7 @@ const valid = {
     color: "Ink",
     sizes: "40, 41, 42",
     stock: "10",
-    image: "",
+    images: "",
 };
 
 describe("dollarsToCents", () => {
@@ -53,11 +53,33 @@ describe("productFormSchema", () => {
     });
 
     it("rejects external image URLs", () => {
-        expect(productFormSchema.safeParse({ ...valid, image: "https://evil.com/x.png" }).success).toBe(false);
+        expect(productFormSchema.safeParse({ ...valid, images: "https://evil.com/x.png" }).success).toBe(false);
+        expect(productFormSchema.safeParse({ ...valid, images: "/products/a.jpg\nhttps://evil.com/x.png" }).success).toBe(false);
     });
 
-    it("accepts a local image path", () => {
-        expect(productFormSchema.safeParse({ ...valid, image: "/products/tempo-02.jpg" }).success).toBe(true);
+    it("accepts one or several local image paths", () => {
+        expect(productFormSchema.safeParse({ ...valid, images: "/products/tempo-02.jpg" }).success).toBe(true);
+        const many = productFormSchema.safeParse({
+            ...valid,
+            images: "/products/tempo-02.jpg\n/products/tempo-02-2.jpg\n/products/tempo-02.jpg",
+        });
+        expect(many.success).toBe(true);
+        if (many.success) expect(many.data.images).toEqual(["/products/tempo-02.jpg", "/products/tempo-02-2.jpg"]);
+    });
+
+    it("limits the number of images", () => {
+        const nine = Array.from({ length: 9 }, (_, i) => `/products/p-${i}.jpg`).join("\n");
+        expect(productFormSchema.safeParse({ ...valid, images: nine }).success).toBe(false);
+    });
+
+    it("turns the hover option on only when there are at least two images", () => {
+        const two = "/products/a.jpg\n/products/b.jpg";
+        const on = productFormSchema.safeParse({ ...valid, images: two, hoverImage: "on" });
+        const off = productFormSchema.safeParse({ ...valid, images: two });
+        const single = productFormSchema.safeParse({ ...valid, images: "/products/a.jpg", hoverImage: "on" });
+        expect(on.success && on.data.hoverImage).toBe(true);
+        expect(off.success && off.data.hoverImage).toBe(false);
+        expect(single.success && single.data.hoverImage).toBe(false);
     });
 
     it("rejects a bad price, category and slug", () => {

@@ -12,6 +12,7 @@ export type ProductDTO = {
     priceCents: number;
     currency: string;
     images: string[];
+    hoverImage: boolean;
 };
 
 export async function listPopularProducts(limit = 8): Promise<ProductDTO[]> {
@@ -51,6 +52,7 @@ export async function listProducts(filter: { category?: Category } = {}): Promis
         priceCents: d.priceCents,
         currency: d.currency,
         images: d.images,
+        hoverImage: Boolean(d.hoverImage),
     }));
 }
 
@@ -72,6 +74,7 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
         priceCents: d.priceCents,
         currency: d.currency,
         images: d.images,
+        hoverImage: Boolean(d.hoverImage),
         variants: d.variants.map((v) => ({ sku: v.sku, color: v.color, size: v.size, stock: v.stock })),
     };
 });

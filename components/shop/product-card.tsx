@@ -13,6 +13,7 @@ export async function ProductCard({ product }: { product: ProductDTO }) {
                 alt={product.name}
                 slug={product.slug}
                 sizes="(min-width: 768px) 33vw, 50vw"
+                hoverSrc={product.hoverImage ? product.images[1] : undefined}
             />
             <div className="mt-3 flex items-baseline justify-between gap-3">
                 <h3 className="text-sm font-semibold underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover:decoration-accent">
