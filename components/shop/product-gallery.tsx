@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { fmt } from "@/i18n/format";
 import { useDict } from "@/i18n/locale-provider";
-import { galleryLayout } from "./gallery-layout";
+import { type GalleryNode, galleryLayout } from "./gallery-layout";
 
 type Props = { images: string[]; name: string };
 
@@ -50,39 +50,47 @@ export function ProductGallery({ images, name }: Props) {
 
     const alt = (i: number) => fmt(dict.gallery.photo, { name, n: i + 1 });
 
+    function renderNode(node: GalleryNode) {
+        if ("children" in node) {
+            return (
+                <div key={node.children.map((c) => ("tile" in c ? c.tile : "w")).join("-")} className={node.cls}>
+                    {node.children.map(renderNode)}
+                </div>
+            );
+        }
+        const i = node.tile;
+        const isLastTile = i === layout.shown - 1;
+        return (
+            <button
+                key={images[i]}
+                type="button"
+                onClick={() => show(i)}
+                aria-label={fmt(dict.gallery.enlarge, { n: i + 1 })}
+                aria-haspopup="dialog"
+                className={`group relative cursor-zoom-in overflow-hidden rounded-sm bg-glacier ${node.cls}`}
+            >
+                <Image
+                    src={images[i]}
+                    alt={alt(i)}
+                    fill
+                    sizes={i === 0 ? "(min-width: 1024px) 45vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
+                    preload={i === 0}
+                    loading={i === 0 ? "eager" : undefined}
+                    fetchPriority={i === 0 ? "high" : undefined}
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                {isLastTile && layout.hidden > 0 && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-ink/50 font-display text-3xl text-paper">
+                        {fmt(dict.gallery.more, { n: layout.hidden })}
+                    </span>
+                )}
+            </button>
+        );
+    }
+
     return (
         <>
-            <div className={layout.container}>
-                {layout.tiles.map((classes, i) => {
-                    const isLastTile = i === layout.tiles.length - 1;
-                    return (
-                        <button
-                            key={images[i]}
-                            type="button"
-                            onClick={() => show(i)}
-                            aria-label={fmt(dict.gallery.enlarge, { n: i + 1 })}
-                            aria-haspopup="dialog"
-                            className={`group relative cursor-zoom-in overflow-hidden rounded-lg bg-glacier ${classes}`}
-                        >
-                            <Image
-                                src={images[i]}
-                                alt={alt(i)}
-                                fill
-                                sizes={i === 0 ? "(min-width: 1024px) 45vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
-                                preload={i === 0}
-                                loading={i === 0 ? "eager" : undefined}
-                                fetchPriority={i === 0 ? "high" : undefined}
-                                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                            />
-                            {isLastTile && layout.hidden > 0 && (
-                                <span className="absolute inset-0 flex items-center justify-center bg-ink/50 font-display text-3xl text-paper">
-                                    {fmt(dict.gallery.more, { n: layout.hidden })}
-                                </span>
-                            )}
-                        </button>
-                    );
-                })}
-            </div>
+            <div className={layout.container}>{layout.nodes.map(renderNode)}</div>
 
             <Lightbox
                 dialogRef={dialogRef}
