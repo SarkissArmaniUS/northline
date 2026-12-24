@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { connectDB } from "../server/lib/db";
 import { Product } from "../server/modules/products/product.model";
+import { findProductImages } from "./product-images";
 
 const sizes = [40, 41, 42, 43, 44];
 const mk = (sku: string, color: string) =>
@@ -18,7 +19,12 @@ const products = [
 async function main() {
     await connectDB();
     await Product.deleteMany({});
-    await Product.insertMany(products);
+    // Attach photos from public/products when they exist
+    const withImages = products.map((p) => {
+        const images = findProductImages(p.slug);
+        return { ...p, images, hoverImage: images.length >= 2 };
+    });
+    await Product.insertMany(withImages);
     console.log(`Seeded ${products.length} products`);
     await mongoose.disconnect();
 }

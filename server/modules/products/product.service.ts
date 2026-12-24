@@ -2,6 +2,7 @@ import { connectDB } from "@/server/lib/db";
 import { Product, type Category } from "./product.model";
 import { cache } from "react";
 import { Order } from "../orders/order.model";
+import type { ShopFacets } from "@/components/shop/shop-query";
 
 export type ProductDTO = {
     id: string;
@@ -34,13 +35,38 @@ export async function listPopularProducts(limit = 8): Promise<ProductDTO[]> {
     return [...ranked, ...rest].slice(0, limit);
 }
 
-export async function listProducts(filter: { category?: Category } = {}): Promise<ProductDTO[]> {
+export type ProductFilter = {
+    category?: Category;
+    colors?: string[];
+    sizes?: number[];
+    maxPriceCents?: number;
+    inStock?: boolean;
+    sort?: "new" | "price-asc" | "price-desc";
+};
+
+const SORT_ORDER = {
+    new: { createdAt: -1 },
+    "price-asc": { priceCents: 1, createdAt: -1 },
+    "price-desc": { priceCents: -1, createdAt: -1 },
+} as const;
+
+export async function listProducts(filter: ProductFilter = {}): Promise<ProductDTO[]> {
     await connectDB();
+
+    // One variant has to match all chosen options at once
+    const variant = {
+        ...(filter.colors?.length ? { color: { $in: filter.colors } } : {}),
+        ...(filter.sizes?.length ? { size: { $in: filter.sizes } } : {}),
+        ...(filter.inStock ? { stock: { $gte: 1 } } : {}),
+    };
+
     const docs = await Product.find({
         isActive: true,
         ...(filter.category ? { category: filter.category } : {}),
+        ...(filter.maxPriceCents !== undefined ? { priceCents: { $lte: filter.maxPriceCents } } : {}),
+        ...(Object.keys(variant).length ? { variants: { $elemMatch: variant } } : {}),
     })
-        .sort({ createdAt: -1 })
+        .sort(SORT_ORDER[filter.sort ?? "new"])
         .lean();
 
     return docs.map((d) => ({
@@ -54,6 +80,30 @@ export async function listProducts(filter: { category?: Category } = {}): Promis
         images: d.images,
         hoverImage: Boolean(d.hoverImage),
     }));
+}
+
+export async function getShopFacets(category?: Category): Promise<ShopFacets> {
+    await connectDB();
+    const docs = await Product.find({ isActive: true, ...(category ? { category } : {}) })
+        .select("priceCents variants.color variants.size")
+        .lean();
+
+    const colors = new Set<string>();
+    const sizes = new Set<number>();
+    for (const d of docs) {
+        for (const v of d.variants) {
+            colors.add(v.color);
+            sizes.add(v.size);
+        }
+    }
+    const prices = docs.map((d) => d.priceCents);
+
+    return {
+        colors: [...colors].sort(),
+        sizes: [...sizes].sort((a, b) => a - b),
+        minPrice: prices.length ? Math.floor(Math.min(...prices) / 100) : 0,
+        maxPrice: prices.length ? Math.ceil(Math.max(...prices) / 100) : 0,
+    };
 }
 
 export type ProductDetailDTO = ProductDTO & {

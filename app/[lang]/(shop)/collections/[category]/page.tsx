@@ -9,6 +9,7 @@ import { CollectionCard } from "@/components/shop/collection-card";
 import { CollectionHero } from "@/components/shop/collection-hero";
 import { DistanceGuide } from "@/components/shop/distance-guide";
 import { ShoeArt } from "@/components/shop/shoe-art";
+import { collectionBackground } from "@/server/modules/collections/backgrounds";
 import { getCollection } from "@/server/modules/collections/collections";
 import { CATEGORIES } from "@/server/modules/products/product.model";
 import { listProducts } from "@/server/modules/products/product.service";
@@ -79,7 +80,7 @@ export default async function CollectionPage({ params }: PageProps<"/[lang]/coll
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
             />
-            <CollectionHero config={cfg} />
+            <CollectionHero config={{ ...cfg, heroImage: collectionBackground(category) ?? cfg.heroImage }} />
 
             <div
                 id="essentials"

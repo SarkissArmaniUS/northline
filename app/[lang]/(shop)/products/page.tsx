@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { z } from "zod";
 import Link from "@/i18n/link";
 import { hasLocale } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
+import { fmt } from "@/i18n/format";
 import { localeAlternates } from "@/i18n/metadata";
 import { ProductCard } from "@/components/shop/product-card";
-import { CATEGORIES } from "@/server/modules/products/product.model";
-import { listProducts } from "@/server/modules/products/product.service";
-
-const categorySchema = z.enum(CATEGORIES).optional().catch(undefined);
+import { ShopFilters, SortSelect } from "@/components/shop/shop-filters";
+import { buildShopQuery, type ShopState } from "@/components/shop/shop-query";
+import { CATEGORIES, type Category } from "@/server/modules/products/product.model";
+import { getShopFacets, listProducts } from "@/server/modules/products/product.service";
+import { parseShopState } from "@/server/modules/products/shop-filters";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/products">): Promise<Metadata> {
     const { lang } = await params;
@@ -22,14 +23,28 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
     if (!hasLocale(lang)) notFound();
     const dict = dictionaries[lang];
 
-    const sp = await searchParams;
-    const category = categorySchema.parse(sp.category);
-    const products = await listProducts({ category });
+    const state = parseShopState(await searchParams);
+    const [products, facets] = await Promise.all([
+        listProducts({
+            category: state.category,
+            colors: state.colors,
+            sizes: state.sizes,
+            maxPriceCents: state.maxPrice !== undefined ? state.maxPrice * 100 : undefined,
+            inStock: state.inStock,
+            sort: state.sort,
+        }),
+        getShopFacets(state.category),
+    ]);
 
     const tabs = [
         { label: dict.categories.all, value: undefined },
         ...CATEGORIES.map((c) => ({ label: dict.categories[c], value: c })),
     ];
+    const tabHref = (category?: Category): string => {
+        const next: ShopState = { ...state, category };
+        return `/products${buildShopQuery(next)}`;
+    };
+    const countLabel = products.length === 1 ? dict.filters.resultsOne : fmt(dict.filters.results, { n: products.length });
 
     return (
         <section className="mx-auto max-w-7xl px-6 py-16">
@@ -39,9 +54,9 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
                 {tabs.map((t) => (
                     <Link
                         key={t.label}
-                        href={t.value ? `/products?category=${t.value}` : "/products"}
+                        href={tabHref(t.value)}
                         className={
-                            t.value === category
+                            t.value === state.category
                                 ? "text-ink underline decoration-accent decoration-2 underline-offset-8"
                                 : "text-muted hover:text-ink"
                         }
@@ -51,15 +66,28 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
                 ))}
             </nav>
 
-            {products.length === 0 ? (
-                <p className="mt-16 text-muted">{dict.shop.empty}</p>
-            ) : (
-                <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3">
-                    {products.map((p) => (
-                        <ProductCard key={p.id} product={p} />
-                    ))}
+            <div className="mt-10 grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
+                <ShopFilters state={state} facets={facets} />
+
+                <div>
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <p className="text-sm text-muted" aria-live="polite">
+                            {countLabel}
+                        </p>
+                        <SortSelect state={state} />
+                    </div>
+
+                    {products.length === 0 ? (
+                        <p className="mt-16 text-muted">{dict.filters.empty}</p>
+                    ) : (
+                        <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-12 xl:grid-cols-3">
+                            {products.map((p) => (
+                                <ProductCard key={p.id} product={p} />
+                            ))}
+                        </div>
+                    )}
                 </div>
-            )}
+            </div>
         </section>
     );
 }
