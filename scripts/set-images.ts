@@ -7,7 +7,20 @@ import { findProductImages } from "./product-images";
 
 // Attaches photos from public/products to existing products (slug.jpg, slug-2.jpg ... slug-8.jpg).
 // Add --hover to show the second photo on card hover (only for products with 2+ photos).
-const slugs = ["ridge-runner", "tempo-01", "harbor-low", "meridian", "polar-mid", "summit-race"];
+const slugs = [
+    "ridge-runner",
+    "tempo-01",
+    "harbor-low",
+    "meridian",
+    "polar-mid",
+    "summit-race",
+    "aurum",
+    "fjord",
+    "pine-court",
+    "powder",
+    "moss-low",
+    "cinder",
+];
 const wantHover = process.argv.includes("--hover");
 
 async function main() {

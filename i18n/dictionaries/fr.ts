@@ -74,7 +74,7 @@ export const fr: Dictionary = {
         sortAsc: "Prix croissant",
         sortDesc: "Prix décroissant",
         empty: "Aucun produit ne correspond à ces filtres.",
-        colors: { sand: "Sable", ink: "Encre", bone: "Os", clay: "Argile", slate: "Ardoise", ember: "Braise", white: "Blanc", black: "Noir", grey: "Gris", red: "Rouge", blue: "Bleu", green: "Vert", navy: "Marine", brown: "Marron", orange: "Orange" } as Record<string, string>,
+        colors: { sand: "Sable", ink: "Encre", bone: "Os", clay: "Argile", slate: "Ardoise", ember: "Braise", white: "Blanc", black: "Noir", grey: "Gris", red: "Rouge", blue: "Bleu", green: "Vert", navy: "Marine", brown: "Marron", gold: "Or", cobalt: "Cobalt", forest: "Forêt", powder: "Poudre", moss: "Mousse", crimson: "Cramoisi", orange: "Orange" } as Record<string, string>,
     },
     shop: { title: "Boutique", empty: "Aucun produit trouvé." },
     product: {

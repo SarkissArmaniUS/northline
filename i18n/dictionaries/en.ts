@@ -72,7 +72,7 @@ export const en = {
         sortAsc: "Price: low to high",
         sortDesc: "Price: high to low",
         empty: "No products match these filters.",
-        colors: { sand: "Sand", ink: "Ink", bone: "Bone", clay: "Clay", slate: "Slate", ember: "Ember", white: "White", black: "Black", grey: "Grey", red: "Red", blue: "Blue", green: "Green", navy: "Navy", brown: "Brown", orange: "Orange" } as Record<string, string>,
+        colors: { sand: "Sand", ink: "Ink", bone: "Bone", clay: "Clay", slate: "Slate", ember: "Ember", white: "White", black: "Black", grey: "Grey", red: "Red", blue: "Blue", green: "Green", navy: "Navy", brown: "Brown", gold: "Gold", cobalt: "Cobalt", forest: "Forest", powder: "Powder", moss: "Moss", crimson: "Crimson", orange: "Orange" } as Record<string, string>,
     },
     shop: { title: "Shop", empty: "No products found." },
     product: {

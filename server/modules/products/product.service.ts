@@ -50,7 +50,7 @@ const SORT_ORDER = {
     "price-desc": { priceCents: -1, createdAt: -1 },
 } as const;
 
-export async function listProducts(filter: ProductFilter = {}): Promise<ProductDTO[]> {
+async function queryProducts(filter: ProductFilter) {
     await connectDB();
 
     // One variant has to match all chosen options at once
@@ -60,7 +60,7 @@ export async function listProducts(filter: ProductFilter = {}): Promise<ProductD
         ...(filter.inStock ? { stock: { $gte: 1 } } : {}),
     };
 
-    const docs = await Product.find({
+    return Product.find({
         isActive: true,
         ...(filter.category ? { category: filter.category } : {}),
         ...(filter.maxPriceCents !== undefined ? { priceCents: { $lte: filter.maxPriceCents } } : {}),
@@ -68,17 +68,33 @@ export async function listProducts(filter: ProductFilter = {}): Promise<ProductD
     })
         .sort(SORT_ORDER[filter.sort ?? "new"])
         .lean();
+}
 
-    return docs.map((d) => ({
-        id: String(d._id),
-        slug: d.slug,
-        name: d.name,
-        category: d.category as Category,
-        description: d.description,
-        priceCents: d.priceCents,
-        currency: d.currency,
-        images: d.images,
-        hoverImage: Boolean(d.hoverImage),
+type ProductQueryDoc = Awaited<ReturnType<typeof queryProducts>>[number];
+
+const toDTO = (d: ProductQueryDoc): ProductDTO => ({
+    id: String(d._id),
+    slug: d.slug,
+    name: d.name,
+    category: d.category as Category,
+    description: d.description,
+    priceCents: d.priceCents,
+    currency: d.currency,
+    images: d.images,
+    hoverImage: Boolean(d.hoverImage),
+});
+
+export async function listProducts(filter: ProductFilter = {}): Promise<ProductDTO[]> {
+    return (await queryProducts(filter)).map(toDTO);
+}
+
+export type ProductVariantDTO = { sku: string; color: string; size: number; stock: number };
+
+// Used by pages that filter in the browser
+export async function listProductsWithVariants(filter: ProductFilter = {}): Promise<(ProductDTO & { variants: ProductVariantDTO[] })[]> {
+    return (await queryProducts(filter)).map((d) => ({
+        ...toDTO(d),
+        variants: d.variants.map((v) => ({ sku: v.sku, color: v.color, size: v.size, stock: v.stock })),
     }));
 }
 

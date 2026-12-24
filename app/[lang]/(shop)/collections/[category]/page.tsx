@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/i18n/link";
 import { hasLocale, localizePath } from "@/i18n/config";
-import { dictionaries } from "@/i18n/dictionaries";
 import { localeAlternates } from "@/i18n/metadata";
 import { z } from "zod";
+import { CollectionBrowser } from "@/components/shop/collection-browser";
 import { CollectionCard } from "@/components/shop/collection-card";
 import { CollectionHero } from "@/components/shop/collection-hero";
 import { DistanceGuide } from "@/components/shop/distance-guide";
@@ -12,7 +12,7 @@ import { ShoeArt } from "@/components/shop/shoe-art";
 import { collectionBackground } from "@/server/modules/collections/backgrounds";
 import { getCollection } from "@/server/modules/collections/collections";
 import { CATEGORIES } from "@/server/modules/products/product.model";
-import { listProducts } from "@/server/modules/products/product.service";
+import { getShopFacets, listProductsWithVariants } from "@/server/modules/products/product.service";
 
 export const revalidate = 60;
 export const dynamicParams = false;
@@ -48,12 +48,11 @@ export default async function CollectionPage({ params }: PageProps<"/[lang]/coll
     const { lang, category: rawCategory } = await params;
     const parsed = categorySchema.safeParse(rawCategory);
     if (!hasLocale(lang) || !parsed.success) notFound();
-    const dict = dictionaries[lang];
 
     const category = parsed.data;
     const cfg = getCollection(lang, category);
     const other = cfg.crossLink.category;
-    const products = await listProducts({ category });
+    const [products, facets] = await Promise.all([listProductsWithVariants({ category }), getShopFacets(category)]);
     const names = new Map(products.map((p) => [p.slug, p.name]));
 
     const jsonLd = {
@@ -82,27 +81,17 @@ export default async function CollectionPage({ params }: PageProps<"/[lang]/coll
             />
             <CollectionHero config={{ ...cfg, heroImage: collectionBackground(category) ?? cfg.heroImage }} />
 
-            <div
-                id="essentials"
-                className="mx-auto grid max-w-[1600px] scroll-mt-20 gap-8 px-6 py-12 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-12 lg:px-20 lg:py-16"
-            >
-                <DistanceGuide guide={cfg.guide} names={names} />
-
-                <section aria-labelledby="essentials-title">
-                    <h2 id="essentials-title" className="text-center font-display text-3xl uppercase md:text-4xl">
-                        {cfg.essentialsTitle}
-                    </h2>
-
-                    {products.length === 0 ? (
-                        <p className="mt-10 text-center text-muted">{dict.collection.empty}</p>
-                    ) : (
-                        <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                            {products.map((p) => (
-                                <CollectionCard key={p.id} product={p} />
-                            ))}
-                        </div>
-                    )}
-
+            <CollectionBrowser
+                title={cfg.essentialsTitle}
+                facets={facets}
+                guide={<DistanceGuide guide={cfg.guide} names={names} />}
+                items={products.map((p) => ({
+                    id: p.id,
+                    priceCents: p.priceCents,
+                    variants: p.variants,
+                    node: <CollectionCard product={p} />,
+                }))}
+                footer={
                     <div className="mt-5 grid overflow-hidden rounded-xl bg-glacier md:grid-cols-[1.4fr_1fr]">
                         <div className="p-8 md:p-10">
                             <h3 className="font-display text-3xl uppercase md:text-4xl">{cfg.crossLink.title}</h3>
@@ -115,8 +104,8 @@ export default async function CollectionPage({ params }: PageProps<"/[lang]/coll
                             <ShoeArt seed={other} svgClassName="w-3/4" />
                         </div>
                     </div>
-                </section>
-            </div>
+                }
+            />
 
             <section className="border-t border-line">
                 <div className="mx-auto max-w-3xl px-6 py-20 text-center">

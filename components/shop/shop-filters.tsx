@@ -28,16 +28,26 @@ function useShopNavigation() {
 
 type Props = { state: ShopState; facets: ShopFacets };
 
+// Shop page: the filter state lives in the URL
 export function ShopFilters({ state, facets }: Props) {
+    const { go, pending } = useShopNavigation();
+    return <FilterPanel state={state} facets={facets} onChange={go} pending={pending} />;
+}
+
+type PanelProps = Props & { onChange: (next: ShopState) => void; pending?: boolean; className?: string };
+
+export function FilterPanel({ state, facets, onChange: go, pending = false, className = "" }: PanelProps) {
     const dict = useDict();
     const locale = useLocale();
-    const { go, pending } = useShopNavigation();
     const [open, setOpen] = useState(false);
     const count = activeFilterCount(state);
     const colorName = (c: string) => dict.filters.colors[c.toLowerCase()] ?? c;
 
     return (
-        <aside aria-label={dict.filters.title} className={pending ? "opacity-60 transition-opacity" : "transition-opacity"}>
+        <aside
+            aria-label={dict.filters.title}
+            className={`${pending ? "opacity-60" : ""} transition-opacity ${className}`}
+        >
             <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}

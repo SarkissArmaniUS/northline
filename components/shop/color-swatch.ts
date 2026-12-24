@@ -15,6 +15,12 @@ const SWATCHES: Record<string, string> = {
     navy: "#1f2f4d",
     brown: "#7a5236",
     orange: "#e8801c",
+    gold: "#c9a24a",
+    cobalt: "#1f64c2",
+    forest: "#1f6b3a",
+    powder: "#9cc3d6",
+    moss: "#7aa83e",
+    crimson: "#b3182b",
 };
 
 export function swatchColor(name: string): string {
