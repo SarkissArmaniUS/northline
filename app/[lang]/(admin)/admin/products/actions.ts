@@ -25,9 +25,15 @@ function refreshProductPages() {
 }
 
 function formValues(formData: FormData): Record<string, string> {
-    return Object.fromEntries(
+    const values = Object.fromEntries(
         [...formData].filter((entry): entry is [string, string] => typeof entry[1] === "string"),
     );
+    // Checkboxes share one name, so join them into a single list
+    values.tones = formData
+        .getAll("tones")
+        .filter((t): t is string => typeof t === "string")
+        .join(",");
+    return values;
 }
 
 export async function createProductAction(_prev: FormState, formData: FormData): Promise<FormState> {

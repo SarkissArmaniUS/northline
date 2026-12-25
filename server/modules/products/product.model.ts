@@ -1,4 +1,6 @@
 import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
+import { KINDS, TONES } from "./attributes";
+import { OPTION_KEYS } from "./options";
 
 export const CATEGORIES = ["running", "lifestyle"] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -23,6 +25,9 @@ const productSchema = new Schema(
         currency: { type: String, default: "usd" },
         images: { type: [String], default: [] },
         hoverImage: { type: Boolean, default: false },
+        tones: { type: [String], enum: TONES, default: [] },
+        options: { type: [String], enum: OPTION_KEYS, default: [] },
+        kind: { type: String, enum: KINDS, default: "shoe" },
         variants: { type: [variantSchema], default: [] },
         isActive: { type: Boolean, default: true },
     },

@@ -5,12 +5,19 @@ import { createCheckoutSession } from "@/server/modules/payments/checkout.servic
 import { auth } from "@/server/lib/auth";
 import { rateLimit } from "@/server/lib/rate-limit";
 import { LOCALES } from "@/i18n/config";
+import { OPTION_KEYS, normalizeOptions } from "@/server/modules/products/options";
 
 export const runtime = "nodejs";
 
 const bodySchema = z.object({
     items: z
-        .array(z.object({ sku: z.string().min(1).max(64), qty: z.number().int().min(1).max(10) }))
+        .array(
+            z.object({
+                sku: z.string().min(1).max(64),
+                qty: z.number().int().min(1).max(10),
+                options: z.array(z.enum(OPTION_KEYS)).max(OPTION_KEYS.length).default([]),
+            }),
+        )
         .min(1)
         .max(20),
     locale: z.enum(LOCALES).default("en"),
@@ -32,9 +39,16 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Invalid cart" }, { status: 400 });
     }
 
-    const merged = new Map<string, number>();
-    for (const { sku, qty } of parsed.data.items) merged.set(sku, (merged.get(sku) ?? 0) + qty);
-    const lines = [...merged].map(([sku, qty]) => ({ sku, qty: Math.min(qty, 10) }));
+    // Same shoe with the same extras is one line
+    const merged = new Map<string, { sku: string; options: string[]; qty: number }>();
+    for (const { sku, qty, options } of parsed.data.items) {
+        const normalized = normalizeOptions(options);
+        const key = `${sku}|${normalized.join(",")}`;
+        const line = merged.get(key) ?? { sku, options: normalized, qty: 0 };
+        line.qty += qty;
+        merged.set(key, line);
+    }
+    const lines = [...merged.values()].map((l) => ({ ...l, qty: Math.min(l.qty, 10) }));
 
     try {
         const session = await auth.api.getSession({ headers: req.headers });

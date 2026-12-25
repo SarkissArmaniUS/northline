@@ -88,6 +88,7 @@ export default async function CollectionPage({ params }: PageProps<"/[lang]/coll
                 items={products.map((p) => ({
                     id: p.id,
                     priceCents: p.priceCents,
+                    tones: p.tones,
                     variants: p.variants,
                     node: <CollectionCard product={p} />,
                 }))}

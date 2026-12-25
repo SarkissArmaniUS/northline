@@ -4,9 +4,12 @@ import { hasLocale, localizePath } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
 import { localeAlternates } from "@/i18n/metadata";
 import { productDescription } from "@/server/modules/products/product-copy";
-import { formatPrice } from "@/components/shop/format-price";
 import { SizeSelector } from "@/components/shop/size-selector";
-import { getProductBySlug } from "@/server/modules/products/product.service";
+import { getProductBySlug, listRouteItems } from "@/server/modules/products/product.service";
+import { OptionsProvider } from "@/components/shop/options-context";
+import { PriceTag } from "@/components/shop/price-tag";
+import { RouteStrip } from "@/components/shop/route-strip";
+import { swatchColor } from "@/components/shop/color-swatch";
 import { ProductGallery } from "@/components/shop/product-gallery";
 import { ProductImage } from "@/components/shop/product-image";
 
@@ -40,6 +43,8 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
     const description = productDescription(lang, product);
 
     const inStock = product.variants.some((v) => v.stock > 0);
+    const routeItems = await listRouteItems(product);
+    const toneNames = product.tones.map((t) => dict.filters.colors[t] ?? t);
 
     const jsonLd = {
         "@context": "https://schema.org",
@@ -60,6 +65,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
     };
 
     return (
+        <OptionsProvider basePriceCents={product.priceCents} available={product.kind === "gear" ? [] : product.options}>
         <section className="mx-auto grid max-w-[1400px] gap-12 px-6 py-16 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <script
                 type="application/ld+json"
@@ -73,16 +79,35 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
                     <ProductImage
                         alt={product.name}
                         slug={product.slug}
+                        gear={product.kind === "gear"}
                         sizes="(min-width: 1024px) 45vw, 100vw"
                     />
                 </div>
             )}
 
             <div className="lg:pt-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-muted">{dict.categories[product.category]}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-muted">
+                    {product.kind === "gear" ? dict.product.gear : dict.categories[product.category]}
+                </p>
                 <h1 className="mt-3 font-display text-5xl tracking-tight md:text-6xl">{product.name}</h1>
-                <p className="mt-4 text-lg">{formatPrice(product.priceCents, product.currency, lang)}</p>
+                <p className="mt-4 text-lg"><PriceTag cents={product.priceCents} currency={product.currency} /></p>
                 <p className="mt-6 max-w-md text-muted">{description}</p>
+
+                {product.tones.length > 0 && (
+                    <div className="mt-6">
+                        <ul aria-label={dict.filters.color} className="flex gap-2">
+                            {product.tones.map((t, i) => (
+                                <li
+                                    key={t}
+                                    title={toneNames[i]}
+                                    className="h-8 w-8 rounded-full border border-line"
+                                    style={{ backgroundColor: swatchColor(t) }}
+                                />
+                            ))}
+                        </ul>
+                        <p className="mt-2 text-sm text-muted">{toneNames.join(" / ")}</p>
+                    </div>
+                )}
 
                 <div className="mt-10">
                     <SizeSelector
@@ -98,5 +123,8 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
                 </div>
             </div>
         </section>
+
+        <RouteStrip items={routeItems} />
+        </OptionsProvider>
     );
 }

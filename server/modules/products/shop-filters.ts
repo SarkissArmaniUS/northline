@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { SORTS, type ShopState } from "@/components/shop/shop-query";
+import { TONES } from "./attributes";
 import { CATEGORIES } from "./product.model";
 
 const many = (v: string | string[] | undefined): string[] => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 
-const colorSchema = z.string().trim().min(1).max(30);
+const colorSchema = z.enum(TONES);
 const sizeSchema = z.coerce.number().int().min(30).max(55);
 
 export function parseShopState(sp: Record<string, string | string[] | undefined>): ShopState {

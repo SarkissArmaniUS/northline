@@ -24,7 +24,7 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
     const dict = dictionaries[lang];
 
     const state = parseShopState(await searchParams);
-    const [products, facets] = await Promise.all([
+    const [products, facets, gear] = await Promise.all([
         listProducts({
             category: state.category,
             colors: state.colors,
@@ -34,6 +34,7 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
             sort: state.sort,
         }),
         getShopFacets(state.category),
+        listProducts({ kind: "gear" }),
     ]);
 
     const tabs = [
@@ -64,6 +65,11 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
                         {t.label}
                     </Link>
                 ))}
+                {gear.length > 0 && (
+                    <a href="#gear" className="ml-auto text-muted hover:text-ink">
+                        {dict.shop.gear} ↓
+                    </a>
+                )}
             </nav>
 
             <div className="mt-10 grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
@@ -88,6 +94,18 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
                     )}
                 </div>
             </div>
+
+            {gear.length > 0 && (
+                <div id="gear" className="mt-24 scroll-mt-24 border-t border-line pt-12">
+                    <h2 className="font-display text-4xl md:text-5xl">{dict.shop.gear}</h2>
+                    <p className="mt-3 max-w-xl text-sm text-muted">{dict.shop.gearIntro}</p>
+                    <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+                        {gear.map((p) => (
+                            <ProductCard key={p.id} product={p} />
+                        ))}
+                    </div>
+                </div>
+            )}
         </section>
     );
 }

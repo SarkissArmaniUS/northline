@@ -15,6 +15,10 @@ const DESCRIPTIONS: Partial<Record<Locale, Record<string, string>>> = {
         "powder": "Basket de court bleu poudre avec une semelle intermédiaire blanche épaisse.",
         "moss-low": "Basse en cuir bicolore, vert mousse éclatant.",
         "cinder": "Basket de court en cuir noir avec des surpiqûres cramoisies.",
+        "waterproof-spray": "Traitement déperlant qui garde le cuir, le daim et le mesh au sec par temps humide.",
+        "merino-socks": "Chaussettes en mérinos amorties, chaudes et sèches pendant les longues sorties.",
+        "spare-laces": "Lacets ronds résistants, en paire assortie, prêts à être remplacés.",
+        "snow-gaiters": "Guêtres légères qui protègent vos chaussures de la neige et des débris sur les parcours d'hiver.",
     },
     de: {
         "ridge-runner": "Leichter Trailrunner mit reaktiver Schaumzwischensohle.",
@@ -29,6 +33,10 @@ const DESCRIPTIONS: Partial<Record<Locale, Record<string, string>>> = {
         "powder": "Weicher pudrblauer Court-Sneaker mit klobiger weißer Zwischensohle.",
         "moss-low": "Zweifarbiger Leder-Low-Top in frischem Moosgrün.",
         "cinder": "Schwarzer Leder-Court-Sneaker mit purpurroten Overlays.",
+        "waterproof-spray": "Wasserabweisende Imprägnierung, die Leder, Wildleder und Mesh bei nassem Wetter trocken hält.",
+        "merino-socks": "Gepolsterte Merino-Socken, die auf langen Touren warm und trocken bleiben.",
+        "spare-laces": "Strapazierfähige runde Schnürsenkel im passenden Paar, sofort zum Tauschen bereit.",
+        "snow-gaiters": "Leichte Gamaschen, die Schnee und Schmutz auf Winterrouten aus den Schuhen halten.",
     },
     it: {
         "ridge-runner": "Scarpa da trail leggera con intersuola in schiuma reattiva.",
@@ -43,6 +51,10 @@ const DESCRIPTIONS: Partial<Record<Locale, Record<string, string>>> = {
         "powder": "Sneaker da court azzurro polvere con intersuola bianca spessa.",
         "moss-low": "Low-top in pelle bicolore, verde muschio fresco.",
         "cinder": "Sneaker da court in pelle nera con inserti cremisi.",
+        "waterproof-spray": "Trattamento idrorepellente che mantiene asciutti pelle, camoscio e mesh con il maltempo.",
+        "merino-socks": "Calze in merino imbottite che restano calde e asciutte nelle uscite lunghe.",
+        "spare-laces": "Lacci tondi resistenti in coppia coordinata, pronti da sostituire.",
+        "snow-gaiters": "Ghette leggere che tengono neve e detriti fuori dalle scarpe sui percorsi invernali.",
     },
 };
 

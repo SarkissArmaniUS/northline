@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { dollarsToCents } from "@/server/lib/money";
+import { parseTones } from "./attributes";
 import { CATEGORIES } from "./product.model";
 
 export function slugify(input: string) {
@@ -40,6 +41,10 @@ const imagesField = z
         `Images must be paths like /products/name.jpg, one per line, up to ${MAX_IMAGES}`,
     );
 const hoverField = z.string().optional();
+const tonesField = z
+    .string()
+    .default("")
+    .refine((v) => parseTones(v) !== null, "Choose up to 4 colors from the list");
 
 /** The hover swap needs a second image, so the flag is ignored for single-image products. */
 function imageData(raw: string, hover: string | undefined) {
@@ -67,6 +72,7 @@ export const productFormSchema = z
             .max(1000, "Stock is too large"),
         images: imagesField,
         hoverImage: hoverField,
+        tones: tonesField,
     })
     .transform((v) => ({
         name: v.name,
@@ -77,6 +83,7 @@ export const productFormSchema = z
         color: v.color,
         sizes: parseSizes(v.sizes),
         stock: v.stock,
+        tones: parseTones(v.tones) ?? [],
         ...imageData(v.images, v.hoverImage),
     }))
     .refine((v) => SLUG_RE.test(v.slug) && v.slug.length <= 40, {
@@ -98,6 +105,7 @@ export const productEditSchema = z
         color: z.string().trim().min(1, "Color is required").max(30, "Color is too long"),
         images: imagesField,
         hoverImage: hoverField,
+        tones: tonesField,
     })
     .transform((v) => ({
         name: v.name,
@@ -105,6 +113,7 @@ export const productEditSchema = z
         description: v.description,
         priceCents: dollarsToCents(v.price) ?? 0,
         color: v.color,
+        tones: parseTones(v.tones) ?? [],
         ...imageData(v.images, v.hoverImage),
     }));
 

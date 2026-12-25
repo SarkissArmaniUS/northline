@@ -74,9 +74,17 @@ export const fr: Dictionary = {
         sortAsc: "Prix croissant",
         sortDesc: "Prix décroissant",
         empty: "Aucun produit ne correspond à ces filtres.",
-        colors: { sand: "Sable", ink: "Encre", bone: "Os", clay: "Argile", slate: "Ardoise", ember: "Braise", white: "Blanc", black: "Noir", grey: "Gris", red: "Rouge", blue: "Bleu", green: "Vert", navy: "Marine", brown: "Marron", gold: "Or", cobalt: "Cobalt", forest: "Forêt", powder: "Poudre", moss: "Mousse", crimson: "Cramoisi", orange: "Orange" } as Record<string, string>,
+        colors: { beige: "Beige", sand: "Sable", ink: "Encre", bone: "Os", clay: "Argile", slate: "Ardoise", ember: "Braise", white: "Blanc", black: "Noir", grey: "Gris", red: "Rouge", blue: "Bleu", green: "Vert", navy: "Marine", brown: "Marron", gold: "Or", cobalt: "Cobalt", forest: "Forêt", powder: "Poudre", moss: "Mousse", crimson: "Cramoisi", orange: "Orange" } as Record<string, string>,
     },
-    shop: { title: "Boutique", empty: "Aucun produit trouvé." },
+    shop: { title: "Boutique", empty: "Aucun produit trouvé.", gear: "Équipement et entretien", gearIntro: "Imperméabilisant, chaussettes et pièces de rechange pour vos chaussures." },
+    options: { waterproof: "Membrane imperméable", reflective: "Détails réfléchissants", insoles: "Semelles confort", grip: "Semelle antidérapante" } as Record<string, string>,
+    strip: {
+        title: "Complétez l'itinéraire",
+        prev: "Articles précédents",
+        next: "Articles suivants",
+        add: "Ajouter",
+        remove: "Retirer",
+    },
     product: {
         selectSize: "Choisir la taille (EU)",
         add: "Ajouter au panier",
@@ -84,6 +92,7 @@ export const fr: Dictionary = {
         pickSize: "Choisir une taille",
         notFound: "Produit introuvable",
         back: "Retour à la boutique",
+        gear: "Équipement",
     },
     gallery: { photo: "{name}, photo {n}", enlarge: "Agrandir la photo {n}", dialog: "Galerie photo", close: "Fermer", previous: "Photo précédente", next: "Photo suivante", counter: "{n} sur {total}", more: "+{n}" },
     collection: {

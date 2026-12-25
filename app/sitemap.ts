@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
 
     try {
-        const products = await listProducts();
+        const products = await listProducts({ kind: "all" });
         return [...pages, ...products.flatMap((p) => entries(`/products/${p.slug}`, "weekly", 0.8))];
     } catch (e) {
         console.error("Sitemap: could not load products", e);

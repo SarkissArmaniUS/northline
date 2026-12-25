@@ -3,7 +3,9 @@
 import { useActionState } from "react";
 import type { EditableProduct } from "@/server/modules/products/product.admin";
 import type { FormState } from "./actions";
+import { ONE_SIZE } from "@/server/modules/products/attributes";
 import { ImagesField } from "./images-field";
+import { TonesField } from "./tones-field";
 
 const inputClass =
     "mt-2 w-full border border-line bg-transparent px-4 py-3 text-sm normal-case tracking-normal text-ink outline-none transition-colors focus:border-ink";
@@ -71,6 +73,8 @@ export function EditProductForm({ product, categories, action }: Props) {
                 />
             </label>
 
+            <TonesField defaultTones={v.tones !== undefined ? v.tones.split(",").filter(Boolean) : product.tones} />
+
             <ImagesField
                 defaultImages={v.images ?? product.images.join("\n")}
                 defaultHover={v.images !== undefined ? v.hoverImage === "on" : product.hoverImage}
@@ -81,7 +85,7 @@ export function EditProductForm({ product, categories, action }: Props) {
                 <div className="mt-2 grid grid-cols-3 gap-4 sm:grid-cols-5">
                     {product.variants.map((variant) => (
                         <label key={variant.sku} className="block text-sm">
-                            EU {variant.size}
+                            {variant.size === ONE_SIZE ? "One size" : `EU ${variant.size}`}
                             <input type="hidden" name={`orig:${variant.sku}`} value={variant.stock} />
                             <input
                                 name={`stock:${variant.sku}`}

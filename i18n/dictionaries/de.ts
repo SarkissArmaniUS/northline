@@ -74,9 +74,17 @@ export const de: Dictionary = {
         sortAsc: "Preis aufsteigend",
         sortDesc: "Preis absteigend",
         empty: "Keine Produkte entsprechen diesen Filtern.",
-        colors: { sand: "Sand", ink: "Tinte", bone: "Knochen", clay: "Ton", slate: "Schiefer", ember: "Glut", white: "Weiß", black: "Schwarz", grey: "Grau", red: "Rot", blue: "Blau", green: "Grün", navy: "Marine", brown: "Braun", gold: "Gold", cobalt: "Kobalt", forest: "Wald", powder: "Puder", moss: "Moos", crimson: "Purpur", orange: "Orange" } as Record<string, string>,
+        colors: { beige: "Beige", sand: "Sand", ink: "Tinte", bone: "Knochen", clay: "Ton", slate: "Schiefer", ember: "Glut", white: "Weiß", black: "Schwarz", grey: "Grau", red: "Rot", blue: "Blau", green: "Grün", navy: "Marine", brown: "Braun", gold: "Gold", cobalt: "Kobalt", forest: "Wald", powder: "Puder", moss: "Moos", crimson: "Purpur", orange: "Orange" } as Record<string, string>,
     },
-    shop: { title: "Shop", empty: "Keine Produkte gefunden." },
+    shop: { title: "Shop", empty: "Keine Produkte gefunden.", gear: "Ausrüstung und Pflege", gearIntro: "Imprägnierung, Socken und Ersatzteile passend zu deinen Schuhen." },
+    options: { waterproof: "Wasserdichte Membran", reflective: "Reflektierende Details", insoles: "Komfort-Einlegesohlen", grip: "Eisgriff-Außensohle" } as Record<string, string>,
+    strip: {
+        title: "Vervollständige die Route",
+        prev: "Vorherige Artikel",
+        next: "Nächste Artikel",
+        add: "Hinzufügen",
+        remove: "Entfernen",
+    },
     product: {
         selectSize: "Größe wählen (EU)",
         add: "In den Warenkorb",
@@ -84,6 +92,7 @@ export const de: Dictionary = {
         pickSize: "Größe wählen",
         notFound: "Produkt nicht gefunden",
         back: "Zurück zum Shop",
+        gear: "Ausrüstung",
     },
     gallery: { photo: "{name}, Foto {n}", enlarge: "Foto {n} vergrößern", dialog: "Fotogalerie", close: "Schließen", previous: "Vorheriges Foto", next: "Nächstes Foto", counter: "{n} von {total}", more: "+{n}" },
     collection: {

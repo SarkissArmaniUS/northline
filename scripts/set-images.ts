@@ -20,6 +20,10 @@ const slugs = [
     "powder",
     "moss-low",
     "cinder",
+    "waterproof-spray",
+    "merino-socks",
+    "spare-laces",
+    "snow-gaiters",
 ];
 const wantHover = process.argv.includes("--hover");
 

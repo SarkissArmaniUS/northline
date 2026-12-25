@@ -1,6 +1,8 @@
 import { localizePath, type Locale } from "@/i18n/config";
 import { stripe } from "../../lib/stripe";
 import { Order } from "../orders/order.model";
+import { sizeSuffix } from "../products/attributes";
+import { optionsSuffix } from "../products/options";
 import { cancelPendingOrder, createPendingOrder, type Line } from "../orders/order.service";
 
 export async function createCheckoutSession(
@@ -27,7 +29,7 @@ export async function createCheckoutSession(
                     price_data: {
                         currency: order.currency,
                         unit_amount: i.unitPriceCents,
-                        product_data: { name: `${i.name} / EU ${i.size}` },
+                        product_data: { name: `${i.name}${sizeSuffix(i.size)}${optionsSuffix(i.options)}` },
                     },
                 })),
                 success_url: `${appUrl}${localizePath(locale, "/checkout/success")}?session_id={CHECKOUT_SESSION_ID}`,

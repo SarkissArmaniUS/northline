@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { createProductAction } from "./actions";
 import { ImagesField } from "./images-field";
+import { TonesField } from "./tones-field";
 
 const inputClass =
     "mt-2 w-full border border-line bg-transparent px-4 py-3 text-sm normal-case tracking-normal text-ink outline-none transition-colors focus:border-ink";
@@ -62,6 +63,8 @@ export function ProductForm({ categories }: { categories: string[] }) {
                 Description
                 <textarea name="description" required rows={4} maxLength={500} defaultValue={v.description ?? ""} className={inputClass} />
             </label>
+
+            <TonesField defaultTones={(v.tones ?? "").split(",").filter(Boolean)} />
 
             <ImagesField defaultImages={v.images ?? ""} defaultHover={v.hoverImage === "on"} />
 

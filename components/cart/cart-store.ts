@@ -11,6 +11,7 @@ const itemSchema = z.object({
     priceCents: z.number().int().nonnegative(),
     currency: z.string(),
     qty: z.number().int().min(1).max(MAX_QTY),
+    options: z.array(z.string()).default([]),
     image: z
         .string()
         .regex(/^\/products\/[\w.-]+$/)
@@ -19,6 +20,9 @@ const itemSchema = z.object({
 });
 
 export type CartItem = z.infer<typeof itemSchema>;
+
+/** One cart line is a size plus its chosen extras */
+export const lineKey = (i: { sku: string; options: string[] }) => `${i.sku}|${[...i.options].sort().join(",")}`;
 
 const EMPTY: CartItem[] = [];
 let items: CartItem[] = EMPTY;
@@ -64,23 +68,24 @@ export function getServerSnapshot() {
 
 export function addItem(item: Omit<CartItem, "qty">) {
     load();
-    const existing = items.find((i) => i.sku === item.sku);
+    const key = lineKey(item);
+    const existing = items.find((i) => lineKey(i) === key);
     if (existing) {
-        commit(items.map((i) => (i.sku === item.sku ? { ...i, qty: Math.min(i.qty + 1, MAX_QTY) } : i)));
+        commit(items.map((i) => (lineKey(i) === key ? { ...i, qty: Math.min(i.qty + 1, MAX_QTY) } : i)));
     } else {
         commit([...items, { ...item, qty: 1 }]);
     }
 }
 
-export function setQty(sku: string, qty: number) {
+export function setQty(key: string, qty: number) {
     load();
-    if (qty < 1) return removeItem(sku);
-    commit(items.map((i) => (i.sku === sku ? { ...i, qty: Math.min(qty, MAX_QTY) } : i)));
+    if (qty < 1) return removeItem(key);
+    commit(items.map((i) => (lineKey(i) === key ? { ...i, qty: Math.min(qty, MAX_QTY) } : i)));
 }
 
-export function removeItem(sku: string) {
+export function removeItem(key: string) {
     load();
-    commit(items.filter((i) => i.sku !== sku));
+    commit(items.filter((i) => lineKey(i) !== key));
 }
 
 export function clearCart() {

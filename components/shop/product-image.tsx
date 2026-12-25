@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Contours } from "@/components/ui/contours";
 import { ShoeArt } from "./shoe-art";
 
 type Props = {
@@ -9,9 +10,11 @@ type Props = {
     priority?: boolean;
     /** Second photo faded in while the parent (a `group`) is hovered or focused. */
     hoverSrc?: string;
+    /** Plain placeholder for products that are not shoes */
+    gear?: boolean;
 };
 
-export function ProductImage({ src, alt, slug, sizes, priority, hoverSrc }: Props) {
+export function ProductImage({ src, alt, slug, sizes, priority, hoverSrc, gear }: Props) {
     return (
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-glacier">
             {src ? (
@@ -36,6 +39,8 @@ export function ProductImage({ src, alt, slug, sizes, priority, hoverSrc }: Prop
                         />
                     )}
                 </>
+            ) : gear ? (
+                <Contours className="h-full w-full text-ink opacity-[0.12]" />
             ) : (
                 <ShoeArt seed={slug} />
             )}

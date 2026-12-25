@@ -9,6 +9,7 @@ const itemSchema = new Schema(
         size: { type: Number, required: true },
         unitPriceCents: { type: Number, required: true, min: 0 },
         qty: { type: Number, required: true, min: 1 },
+        options: { type: [String], default: [] },
     },
     { _id: false },
 );

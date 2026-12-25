@@ -3,10 +3,11 @@ import { buildShopQuery, EMPTY_STATE, matchesShopState, toggle } from "@/compone
 
 const product = {
     priceCents: 14000,
+    tones: ["white", "beige"],
     variants: [
-        { color: "Sand", size: 41, stock: 0 },
-        { color: "Sand", size: 42, stock: 5 },
-        { color: "Ink", size: 43, stock: 3 },
+        { size: 41, stock: 0 },
+        { size: 42, stock: 5 },
+        { size: 43, stock: 3 },
     ],
 };
 
@@ -20,9 +21,16 @@ describe("matchesShopState", () => {
         expect(matchesShopState(product, { ...EMPTY_STATE, maxPrice: 139 })).toBe(false);
     });
 
-    it("needs one variant to match color and size together", () => {
-        expect(matchesShopState(product, { ...EMPTY_STATE, colors: ["Sand"], sizes: [42] })).toBe(true);
-        expect(matchesShopState(product, { ...EMPTY_STATE, colors: ["Ink"], sizes: [42] })).toBe(false);
+    it("matches any of the product colors", () => {
+        expect(matchesShopState(product, { ...EMPTY_STATE, colors: ["beige"] })).toBe(true);
+        expect(matchesShopState(product, { ...EMPTY_STATE, colors: ["red", "white"] })).toBe(true);
+        expect(matchesShopState(product, { ...EMPTY_STATE, colors: ["red"] })).toBe(false);
+    });
+
+    it("combines color with size", () => {
+        expect(matchesShopState(product, { ...EMPTY_STATE, colors: ["white"], sizes: [42] })).toBe(true);
+        expect(matchesShopState(product, { ...EMPTY_STATE, colors: ["red"], sizes: [42] })).toBe(false);
+        expect(matchesShopState(product, { ...EMPTY_STATE, colors: ["white"], sizes: [50] })).toBe(false);
     });
 
     it("respects the in-stock option per variant", () => {
@@ -34,8 +42,8 @@ describe("matchesShopState", () => {
 describe("shop query helpers", () => {
     it("builds a query string only from active filters", () => {
         expect(buildShopQuery(EMPTY_STATE)).toBe("");
-        const q = buildShopQuery({ ...EMPTY_STATE, category: "running", colors: ["Sand"], sizes: [42], maxPrice: 150, sort: "price-asc" });
-        expect(q).toBe("?category=running&color=Sand&size=42&maxPrice=150&sort=price-asc");
+        const q = buildShopQuery({ ...EMPTY_STATE, category: "running", colors: ["beige"], sizes: [42], maxPrice: 150, sort: "price-asc" });
+        expect(q).toBe("?category=running&color=beige&size=42&maxPrice=150&sort=price-asc");
     });
 
     it("toggles a value in a list", () => {

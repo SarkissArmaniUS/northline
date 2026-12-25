@@ -41,19 +41,18 @@ export function toggle<T>(list: T[], value: T): T[] {
 
 export type FilterableProduct = {
     priceCents: number;
-    variants: { color: string; size: number; stock: number }[];
+    tones: string[];
+    variants: { size: number; stock: number }[];
 };
 
-// Same rules as the server query: one variant has to match every chosen option
+// Same rules as the server query: colors match the product, size and stock match one variant
 export function matchesShopState(product: FilterableProduct, state: ShopState): boolean {
     if (state.maxPrice !== undefined && product.priceCents > state.maxPrice * 100) return false;
-    if (state.colors.length === 0 && state.sizes.length === 0 && !state.inStock) return true;
+    if (state.colors.length > 0 && !product.tones.some((t) => state.colors.includes(t))) return false;
+    if (state.sizes.length === 0 && !state.inStock) return true;
 
     return product.variants.some(
-        (v) =>
-            (state.colors.length === 0 || state.colors.includes(v.color)) &&
-            (state.sizes.length === 0 || state.sizes.includes(v.size)) &&
-            (!state.inStock || v.stock >= 1),
+        (v) => (state.sizes.length === 0 || state.sizes.includes(v.size)) && (!state.inStock || v.stock >= 1),
     );
 }
 

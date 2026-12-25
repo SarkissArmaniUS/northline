@@ -6,6 +6,8 @@ import { listOrdersAdmin } from "@/server/modules/orders/order.service";
 import { ORDER_STATUSES, type OrderStatus } from "@/server/modules/orders/status";
 import { cancelOrderAction, shipOrderAction } from "./actions";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { sizeSuffix } from "@/server/modules/products/attributes";
+import { optionsSuffix } from "@/server/modules/products/options";
 
 export const metadata = { title: "Orders" };
 
@@ -72,7 +74,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/[lan
                                 <td className="py-4 pr-4">
                                     {o.items.map((i) => (
                                         <div key={i.sku}>
-                                            {i.name} / EU {i.size} × {i.qty}
+                                            {i.name}{sizeSuffix(i.size)}{optionsSuffix(i.options)} × {i.qty}
                                         </div>
                                     ))}
                                 </td>

@@ -44,6 +44,7 @@ export async function createProduct(input: ProductFormData) {
         currency: "usd",
         images: input.images,
         hoverImage: input.hoverImage,
+        tones: input.tones,
         variants: input.sizes.map((size) => ({
             sku: `${input.slug}-${size}`.toUpperCase(),
             color: input.color,
@@ -83,6 +84,7 @@ export type EditableProduct = {
     color: string;
     images: string[];
     hoverImage: boolean;
+    tones: string[];
     variants: { sku: string; size: number; stock: number }[];
 };
 
@@ -101,6 +103,7 @@ export async function getProductForEdit(id: string): Promise<EditableProduct | n
         color: d.variants[0]?.color ?? "",
         images: d.images,
         hoverImage: Boolean(d.hoverImage),
+        tones: d.tones ?? [],
         variants: d.variants.map((v) => ({ sku: v.sku, size: v.size, stock: v.stock })),
     };
 }
@@ -130,6 +133,7 @@ export async function updateProduct(
                         priceCents: input.priceCents,
                         images: input.images,
                         hoverImage: input.hoverImage,
+                        tones: input.tones,
                         "variants.$[].color": input.color,
                     },
                 },

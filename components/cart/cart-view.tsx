@@ -3,11 +3,12 @@
 import { useState } from "react";
 import Link from "@/i18n/link";
 import { useCart } from "./use-cart";
-import { MAX_QTY } from "./cart-store";
+import { MAX_QTY, lineKey } from "./cart-store";
 import { formatPrice } from "@/components/shop/format-price";
 import { ProductImage } from "@/components/shop/product-image";
 import { useDict, useLocale } from "@/i18n/locale-provider";
 import { fmt } from "@/i18n/format";
+import { ONE_SIZE } from "@/server/modules/products/attributes";
 
 export function CartView() {
     const dict = useDict();
@@ -24,7 +25,7 @@ export function CartView() {
             const res = await fetch("/api/checkout", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ items: items.map((i) => ({ sku: i.sku, qty: i.qty })), locale }),
+                body: JSON.stringify({ items: items.map((i) => ({ sku: i.sku, qty: i.qty, options: i.options })), locale }),
             });
             const data = await res.json();
             if (!res.ok || !data.url) throw new Error(data.error ?? dict.cart.failed);
@@ -50,7 +51,7 @@ export function CartView() {
         <div className="mt-12 grid gap-16 md:grid-cols-[1fr_320px]">
             <ul className="divide-y divide-line border-y border-line">
                 {items.map((item) => (
-                    <li key={item.sku} className="flex gap-6 py-6">
+                    <li key={lineKey(item)} className="flex gap-6 py-6">
                         <div className="w-24 shrink-0">
                             <ProductImage src={item.image} alt={item.name} slug={item.slug} sizes="96px" />
                         </div>
@@ -60,7 +61,14 @@ export function CartView() {
                                     <Link href={`/products/${item.slug}`} className="font-display text-3xl leading-none hover:text-accent">
                                         {item.name}
                                     </Link>
-                                    <p className="mt-1 text-sm text-muted">{fmt(dict.cart.size, { size: item.size })}</p>
+                                    {item.size !== ONE_SIZE && (
+                                        <p className="mt-1 text-sm text-muted">{fmt(dict.cart.size, { size: item.size })}</p>
+                                    )}
+                                    {item.options.length > 0 && (
+                                        <p className="mt-1 text-sm text-muted">
+                                            {item.options.map((o) => dict.options[o] ?? o).join(", ")}
+                                        </p>
+                                    )}
                                 </div>
                                 <p className="text-sm">{formatPrice(item.priceCents * item.qty, item.currency, locale)}</p>
                             </div>
@@ -70,7 +78,7 @@ export function CartView() {
                                     <button
                                         type="button"
                                         aria-label={fmt(dict.cart.decrease, { name: item.name })}
-                                        onClick={() => setQty(item.sku, item.qty - 1)}
+                                        onClick={() => setQty(lineKey(item), item.qty - 1)}
                                         className="px-3 py-2 hover:bg-paper-2"
                                     >
                                         −
@@ -80,13 +88,13 @@ export function CartView() {
                                         type="button"
                                         aria-label={fmt(dict.cart.increase, { name: item.name })}
                                         disabled={item.qty >= MAX_QTY}
-                                        onClick={() => setQty(item.sku, item.qty + 1)}
+                                        onClick={() => setQty(lineKey(item), item.qty + 1)}
                                         className="px-3 py-2 hover:bg-paper-2 disabled:text-line"
                                     >
                                         +
                                     </button>
                                 </div>
-                                <button type="button" onClick={() => removeItem(item.sku)} className="text-sm text-muted underline underline-offset-4 hover:text-accent">
+                                <button type="button" onClick={() => removeItem(lineKey(item))} className="text-sm text-muted underline underline-offset-4 hover:text-accent">
                                     {dict.cart.remove}
                                 </button>
                             </div>

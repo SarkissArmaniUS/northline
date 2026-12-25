@@ -9,6 +9,7 @@ import { SignOutButton } from "@/components/auth/sign-out-button";
 import { formatPrice } from "@/components/shop/format-price";
 import { auth } from "@/server/lib/auth";
 import { listOrdersForUser } from "@/server/modules/orders/order.service";
+import { sizeSuffix } from "@/server/modules/products/attributes";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/account">): Promise<Metadata> {
     const { lang } = await params;
@@ -62,7 +63,7 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
                             <ul className="mt-3 space-y-1 text-sm">
                                 {o.items.map((i) => (
                                     <li key={i.sku}>
-                                        {fmt("{name} / EU {size} × {qty}", { name: i.name, size: i.size, qty: i.qty })}
+                                        {fmt("{name}{size} × {qty}", { name: i.name, size: sizeSuffix(i.size) + ((i.options ?? []).length ? ` (${i.options.map((o) => dict.options[o] ?? o).join(", ")})` : ""), qty: i.qty })}
                                     </li>
                                 ))}
                             </ul>

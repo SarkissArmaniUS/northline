@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 import { connectDB } from "../../lib/db";
+import { sizeSuffix } from "../products/attributes";
+import { normalizeOptions, optionsTotal } from "../products/options";
 import { Product } from "../products/product.model";
 import { Order } from "./order.model";
 import type { OrderStatus } from "./status";
@@ -13,7 +15,7 @@ export class CheckoutError extends Error {
     }
 }
 
-export type Line = { sku: string; qty: number };
+export type Line = { sku: string; qty: number; options?: string[] };
 
 export type OrderItem = {
     sku: string;
@@ -22,6 +24,7 @@ export type OrderItem = {
     size: number;
     unitPriceCents: number;
     qty: number;
+    options: string[];
 };
 
 export type CreatedOrder = { id: string; currency: string; totalCents: number; items: OrderItem[] };
@@ -32,7 +35,7 @@ export async function createPendingOrder(lines: Line[], userId?: string): Promis
     const skus = lines.map((l) => l.sku);
     const products = await Product.find({ isActive: true, "variants.sku": { $in: skus } }).lean();
 
-    const bySku = new Map<string, Omit<OrderItem, "qty"> & { currency: string }>();
+    const bySku = new Map<string, Omit<OrderItem, "qty" | "options"> & { currency: string; allowed: string[] }>();
     for (const p of products) {
         for (const v of p.variants) {
             if (skus.includes(v.sku)) {
@@ -43,6 +46,7 @@ export async function createPendingOrder(lines: Line[], userId?: string): Promis
                     size: v.size,
                     unitPriceCents: p.priceCents,
                     currency: p.currency,
+                    allowed: p.options ?? [],
                 });
             }
         }
@@ -51,13 +55,18 @@ export async function createPendingOrder(lines: Line[], userId?: string): Promis
     const items: OrderItem[] = lines.map((l) => {
         const found = bySku.get(l.sku);
         if (!found) throw new CheckoutError(`Unknown item: ${l.sku}`);
+        const options = normalizeOptions(l.options);
+        if (options.length !== new Set(l.options ?? []).size || options.some((o) => !found.allowed.includes(o))) {
+            throw new CheckoutError(`Option is not available for ${found.name}`);
+        }
         return {
             sku: found.sku,
             slug: found.slug,
             name: found.name,
             size: found.size,
-            unitPriceCents: found.unitPriceCents,
+            unitPriceCents: found.unitPriceCents + optionsTotal(options),
             qty: l.qty,
+            options,
         };
     });
 
@@ -78,7 +87,7 @@ export async function createPendingOrder(lines: Line[], userId?: string): Promis
                     { session },
                 );
                 if (res.modifiedCount !== 1) {
-                    throw new CheckoutError(`Not enough stock for ${it.name} (EU ${it.size})`, 409);
+                    throw new CheckoutError(`Not enough stock for ${it.name}${sizeSuffix(it.size)}`, 409);
                 }
             }
 
@@ -176,6 +185,7 @@ export async function listOrdersForUser(userId: string): Promise<OrderSummary[]>
             size: i.size,
             unitPriceCents: i.unitPriceCents,
             qty: i.qty,
+            options: i.options ?? [],
         })),
     }));
 }
@@ -213,6 +223,7 @@ export async function listOrdersAdmin(status?: OrderStatus): Promise<AdminOrder[
             size: i.size,
             unitPriceCents: i.unitPriceCents,
             qty: i.qty,
+            options: i.options ?? [],
         })),
     }));
 }

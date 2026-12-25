@@ -72,9 +72,17 @@ export const en = {
         sortAsc: "Price: low to high",
         sortDesc: "Price: high to low",
         empty: "No products match these filters.",
-        colors: { sand: "Sand", ink: "Ink", bone: "Bone", clay: "Clay", slate: "Slate", ember: "Ember", white: "White", black: "Black", grey: "Grey", red: "Red", blue: "Blue", green: "Green", navy: "Navy", brown: "Brown", gold: "Gold", cobalt: "Cobalt", forest: "Forest", powder: "Powder", moss: "Moss", crimson: "Crimson", orange: "Orange" } as Record<string, string>,
+        colors: { beige: "Beige", sand: "Sand", ink: "Ink", bone: "Bone", clay: "Clay", slate: "Slate", ember: "Ember", white: "White", black: "Black", grey: "Grey", red: "Red", blue: "Blue", green: "Green", navy: "Navy", brown: "Brown", gold: "Gold", cobalt: "Cobalt", forest: "Forest", powder: "Powder", moss: "Moss", crimson: "Crimson", orange: "Orange" } as Record<string, string>,
     },
-    shop: { title: "Shop", empty: "No products found." },
+    shop: { title: "Shop", empty: "No products found.", gear: "Gear & care", gearIntro: "Waterproofing, socks and spare parts to go with your shoes." },
+    options: { waterproof: "Waterproof membrane", reflective: "Reflective trim", insoles: "Comfort insoles", grip: "Ice grip outsole" } as Record<string, string>,
+    strip: {
+        title: "Complete the route",
+        prev: "Previous items",
+        next: "Next items",
+        add: "Add",
+        remove: "Remove",
+    },
     product: {
         selectSize: "Select size (EU)",
         add: "Add to cart",
@@ -82,6 +90,7 @@ export const en = {
         pickSize: "Select a size",
         notFound: "Product not found",
         back: "Back to shop",
+        gear: "Gear",
     },
     gallery: { photo: "{name}, photo {n}", enlarge: "Enlarge photo {n}", dialog: "Photo gallery", close: "Close", previous: "Previous photo", next: "Next photo", counter: "{n} of {total}", more: "+{n}" },
     collection: {

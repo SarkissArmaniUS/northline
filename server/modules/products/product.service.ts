@@ -3,6 +3,7 @@ import { Product, type Category } from "./product.model";
 import { cache } from "react";
 import { Order } from "../orders/order.model";
 import type { ShopFacets } from "@/components/shop/shop-query";
+import { TONES, type Kind, type Tone } from "./attributes";
 
 export type ProductDTO = {
     id: string;
@@ -14,6 +15,9 @@ export type ProductDTO = {
     currency: string;
     images: string[];
     hoverImage: boolean;
+    tones: string[];
+    options: string[];
+    kind: Kind;
 };
 
 export async function listPopularProducts(limit = 8): Promise<ProductDTO[]> {
@@ -41,6 +45,7 @@ export type ProductFilter = {
     sizes?: number[];
     maxPriceCents?: number;
     inStock?: boolean;
+    kind?: Kind | "all";
     sort?: "new" | "price-asc" | "price-desc";
 };
 
@@ -50,19 +55,24 @@ const SORT_ORDER = {
     "price-desc": { priceCents: -1, createdAt: -1 },
 } as const;
 
+// Products saved before the kind field existed count as shoes
+const kindQuery = (kind: Kind | "all"): { kind?: Kind | { $ne: Kind } } =>
+    kind === "all" ? {} : kind === "gear" ? { kind: "gear" } : { kind: { $ne: "gear" } };
+
 async function queryProducts(filter: ProductFilter) {
     await connectDB();
 
-    // One variant has to match all chosen options at once
+    // Size and stock are checked on one variant, colors on the product
     const variant = {
-        ...(filter.colors?.length ? { color: { $in: filter.colors } } : {}),
         ...(filter.sizes?.length ? { size: { $in: filter.sizes } } : {}),
         ...(filter.inStock ? { stock: { $gte: 1 } } : {}),
     };
 
     return Product.find({
         isActive: true,
+        ...kindQuery(filter.kind ?? "shoe"),
         ...(filter.category ? { category: filter.category } : {}),
+        ...(filter.colors?.length ? { tones: { $in: filter.colors as Tone[] } } : {}),
         ...(filter.maxPriceCents !== undefined ? { priceCents: { $lte: filter.maxPriceCents } } : {}),
         ...(Object.keys(variant).length ? { variants: { $elemMatch: variant } } : {}),
     })
@@ -82,6 +92,9 @@ const toDTO = (d: ProductQueryDoc): ProductDTO => ({
     currency: d.currency,
     images: d.images,
     hoverImage: Boolean(d.hoverImage),
+    tones: d.tones ?? [],
+    options: d.options ?? [],
+    kind: (d.kind ?? "shoe") as Kind,
 });
 
 export async function listProducts(filter: ProductFilter = {}): Promise<ProductDTO[]> {
@@ -100,22 +113,20 @@ export async function listProductsWithVariants(filter: ProductFilter = {}): Prom
 
 export async function getShopFacets(category?: Category): Promise<ShopFacets> {
     await connectDB();
-    const docs = await Product.find({ isActive: true, ...(category ? { category } : {}) })
-        .select("priceCents variants.color variants.size")
+    const docs = await Product.find({ isActive: true, ...kindQuery("shoe"), ...(category ? { category } : {}) })
+        .select("priceCents tones variants.size")
         .lean();
 
     const colors = new Set<string>();
     const sizes = new Set<number>();
     for (const d of docs) {
-        for (const v of d.variants) {
-            colors.add(v.color);
-            sizes.add(v.size);
-        }
+        for (const t of d.tones ?? []) colors.add(t);
+        for (const v of d.variants) sizes.add(v.size);
     }
     const prices = docs.map((d) => d.priceCents);
 
     return {
-        colors: [...colors].sort(),
+        colors: TONES.filter((t) => colors.has(t)),
         sizes: [...sizes].sort((a, b) => a - b),
         minPrice: prices.length ? Math.floor(Math.min(...prices) / 100) : 0,
         maxPrice: prices.length ? Math.ceil(Math.max(...prices) / 100) : 0,
@@ -141,17 +152,46 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
         currency: d.currency,
         images: d.images,
         hoverImage: Boolean(d.hoverImage),
+        tones: d.tones ?? [],
+        options: d.options ?? [],
+        kind: (d.kind ?? "shoe") as Kind,
         variants: d.variants.map((v) => ({ sku: v.sku, color: v.color, size: v.size, stock: v.stock })),
     };
 });
 
 export async function findDemoSku(): Promise<string | null> {
     await connectDB();
-    const p = await Product.findOne({ isActive: true, variants: { $elemMatch: { stock: { $gte: 1 } } } })
+    const p = await Product.findOne({ isActive: true, ...kindQuery("shoe"), variants: { $elemMatch: { stock: { $gte: 1 } } } })
         .sort({ createdAt: 1 })
         .lean();
     if (!p) return null;
 
     const variant = p.variants.find((v) => v.size === 42 && v.stock >= 1) ?? p.variants.find((v) => v.stock >= 1);
     return variant?.sku ?? null;
+}
+
+export type RouteItem = {
+    slug: string;
+    name: string;
+    priceCents: number;
+    currency: string;
+    image?: string;
+    kind: Kind;
+};
+
+// Other shoes (same category first) followed by gear
+export async function listRouteItems(current: { slug: string; category: Category }, shoes = 4): Promise<RouteItem[]> {
+    const [allShoes, gear] = await Promise.all([listProducts({ kind: "shoe" }), listProducts({ kind: "gear" })]);
+    const others = allShoes.filter((p) => p.slug !== current.slug);
+    const picked = [...others.filter((p) => p.category === current.category), ...others.filter((p) => p.category !== current.category)]
+        .slice(0, shoes);
+
+    return [...picked, ...gear.filter((p) => p.slug !== current.slug)].map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        priceCents: p.priceCents,
+        currency: p.currency,
+        image: p.images[0],
+        kind: p.kind,
+    }));
 }
