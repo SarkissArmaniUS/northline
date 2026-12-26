@@ -5,42 +5,48 @@ A full-stack e-commerce store for a fictional footwear brand, built as a portfol
 **Live demo:** <https://northline-store-ai.vercel.app>
 **Payments run in Stripe test mode.** Use card `4242 4242 4242 4242`, any future expiry date and any CVC. No real money is charged.
 
-![Home page](docs/screenshots/home.png)
+<p align="center">
+  <a href="public/northline_screenshots/screenshot_1.jpg"><img src="public/northline_screenshots/screenshot_1.jpg" width="640" alt="Northline home page"></a>
+</p>
 
 > Northline is a fictional brand. It has no connection to any real company, and the product images are illustrative.
 
 ## Screenshots
 
-Click a thumbnail for the full-size image.
+Click a thumbnail for the full-size image. The flow goes from the catalog to a paid order, then to the admin panel.
+
+### Storefront
 
 <table>
   <tr>
-    <td align="center"><a href="public/northline_screenshots/screenshot_1.jpg"><img src="public/northline_screenshots/screenshot_1.jpg" width="260" alt="Home"></a><br><sub>Home</sub></td>
-    <td align="center"><a href="public/northline_screenshots/screenshot_2.jpg"><img src="public/northline_screenshots/screenshot_2.jpg" width="260" alt="Running collection with filters"></a><br><sub>Running collection with filters</sub></td>
-    <td align="center"><a href="public/northline_screenshots/screenshot_3.jpg"><img src="public/northline_screenshots/screenshot_3.jpg" width="260" alt="Cart"></a><br><sub>Cart</sub></td>
-    <td align="center"><a href="public/northline_screenshots/screenshot_4.jpg"><img src="public/northline_screenshots/screenshot_4.jpg" width="260" alt="Stripe Checkout (test mode)"></a><br><sub>Stripe Checkout (test mode)</sub></td>
-    <td align="center"><a href="public/northline_screenshots/screenshot_5.jpg"><img src="public/northline_screenshots/screenshot_5.jpg" width="260" alt="Order confirmation"></a><br><sub>Order confirmation</sub></td>
+    <td align="center" width="33%"><a href="public/northline_screenshots/screenshot_2.jpg"><img src="public/northline_screenshots/screenshot_2.jpg" width="260" alt="Running collection with filters"></a><br><sub>Running collection with filters</sub></td>
+    <td align="center" width="33%"><a href="public/northline_screenshots/screenshot_3.jpg"><img src="public/northline_screenshots/screenshot_3.jpg" width="260" alt="Cart"></a><br><sub>Cart</sub></td>
+    <td align="center" width="33%"><a href="public/northline_screenshots/screenshot_4.jpg"><img src="public/northline_screenshots/screenshot_4.jpg" width="260" alt="Stripe Checkout (test mode)"></a><br><sub>Stripe Checkout (test mode)</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="public/northline_screenshots/screenshot_5.jpg"><img src="public/northline_screenshots/screenshot_5.jpg" width="260" alt="Order confirmation"></a><br><sub>Order confirmation</sub></td>
   </tr>
 </table>
 
-<details>
-<summary>Admin panel screenshots</summary>
+### Admin panel
 
 <table>
   <tr>
-    <td align="center"><a href="public/northline_screenshots/admin/admin_screenshot_1.jpg"><img src="public/northline_screenshots/admin/admin_screenshot_1.jpg" width="260" alt="Dashboard"></a><br><sub>Dashboard</sub></td>
-    <td align="center"><a href="public/northline_screenshots/admin/admin_screenshot_2.jpg"><img src="public/northline_screenshots/admin/admin_screenshot_2.jpg" width="260" alt="Orders"></a><br><sub>Orders</sub></td>
-    <td align="center"><a href="public/northline_screenshots/admin/admin_screenshot_3.jpg"><img src="public/northline_screenshots/admin/admin_screenshot_3.jpg" width="260" alt="Products"></a><br><sub>Products</sub></td>
+    <td align="center" width="33%"><a href="public/northline_screenshots/admin/admin_screenshot_1.jpg"><img src="public/northline_screenshots/admin/admin_screenshot_1.jpg" width="260" alt="Dashboard"></a><br><sub>Dashboard</sub></td>
+    <td align="center" width="33%"><a href="public/northline_screenshots/admin/admin_screenshot_2.jpg"><img src="public/northline_screenshots/admin/admin_screenshot_2.jpg" width="260" alt="Orders"></a><br><sub>Orders</sub></td>
+    <td align="center" width="33%"><a href="public/northline_screenshots/admin/admin_screenshot_3.jpg"><img src="public/northline_screenshots/admin/admin_screenshot_3.jpg" width="260" alt="Products"></a><br><sub>Products</sub></td>
   </tr>
 </table>
-
-</details>
 
 ## Features
 
 **Storefront**
 - Home page with an animated topographic route map (SVG and Framer Motion; it respects the reduced-motion setting)
-- Product catalog with category filter and product pages (size selection, stock-aware, ISR)
+- Shop and collection pages with filters on the left: color, size, price range, in-stock, and sorting. Collection pages stay static and filter in the browser
+- Product pages with a photo mosaic and full-screen gallery, color swatches, size selection, stock awareness and ISR
+- Paid extras per shoe (waterproof membrane, reflective trim, comfort insoles, ice grip outsole) shown in a "Complete the route" strip with arrows. Prices are set on the server
+- Gear and care items (spray, socks, laces, gaiters) in their own section of the shop, kept apart from the shoe grid
+- Hover on a card swaps to the second photo
 - Cart stored in `localStorage`, validated with Zod when read back
 - Responsive layout with a mobile menu, loading skeletons and branded 404 / error pages
 - SEO at the markup level: per-page metadata, OpenGraph image, canonical URLs, JSON-LD `Product` schema, `sitemap.xml` and `robots.txt`
@@ -56,8 +62,8 @@ Click a thumbnail for the full-size image.
 
 **Admin panel** (`/admin`, role-protected)
 - Overview with revenue and order counts
-- Orders table with status filter, "mark shipped" and cancel for unpaid orders
-- Product management: create, enable / disable, delete
+- Orders table with status filter, "mark shipped" and cancel for unpaid orders; extras and sizes are listed per item
+- Product management: create, edit (including photos, hover image and color families), enable / disable, delete
 
 ## Tech stack
 
