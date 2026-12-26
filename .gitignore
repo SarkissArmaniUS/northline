@@ -48,3 +48,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 playwright/.cache/
+
+# raw full-page screenshot PDFs (JPEGs are committed)
+/public/northline_screenshots/**/*.pdf

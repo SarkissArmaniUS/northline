@@ -72,8 +72,8 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/[lan
                                     {o.isGuest && <span className="ml-2 text-xs text-muted">guest</span>}
                                 </td>
                                 <td className="py-4 pr-4">
-                                    {o.items.map((i) => (
-                                        <div key={i.sku}>
+                                    {o.items.map((i, n) => (
+                                        <div key={`${i.sku}-${n}`}>
                                             {i.name}{sizeSuffix(i.size)}{optionsSuffix(i.options)} × {i.qty}
                                         </div>
                                     ))}

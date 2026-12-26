@@ -61,9 +61,9 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
                                 <p className="text-sm">{formatPrice(o.totalCents, o.currency, lang)}</p>
                             </div>
                             <ul className="mt-3 space-y-1 text-sm">
-                                {o.items.map((i) => (
-                                    <li key={i.sku}>
-                                        {fmt("{name}{size} × {qty}", { name: i.name, size: sizeSuffix(i.size) + ((i.options ?? []).length ? ` (${i.options.map((o) => dict.options[o] ?? o).join(", ")})` : ""), qty: i.qty })}
+                                {o.items.map((i, n) => (
+                                    <li key={`${i.sku}-${n}`}>
+                                        {fmt("{name}{size} × {qty}", { name: i.name, size: sizeSuffix(i.size) + (i.options.length ? ` (${i.options.map((o) => dict.options[o] ?? o).join(", ")})` : ""), qty: i.qty })}
                                     </li>
                                 ))}
                             </ul>

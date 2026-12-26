@@ -11,13 +11,30 @@ A full-stack e-commerce store for a fictional footwear brand, built as a portfol
 
 ## Screenshots
 
-| Catalog | Product page |
-|---|---|
-| ![Catalog](docs/screenshots/catalog.png) | ![Product page](docs/screenshots/product.png) |
+Click a thumbnail for the full-size image.
 
-| Cart | Admin orders |
-|---|---|
-| ![Cart](docs/screenshots/cart.png) | ![Admin orders](docs/screenshots/admin.png) |
+<table>
+  <tr>
+    <td align="center"><a href="public/northline_screenshots/screenshot_1.jpg"><img src="public/northline_screenshots/screenshot_1.jpg" width="260" alt="Home"></a><br><sub>Home</sub></td>
+    <td align="center"><a href="public/northline_screenshots/screenshot_2.jpg"><img src="public/northline_screenshots/screenshot_2.jpg" width="260" alt="Running collection with filters"></a><br><sub>Running collection with filters</sub></td>
+    <td align="center"><a href="public/northline_screenshots/screenshot_3.jpg"><img src="public/northline_screenshots/screenshot_3.jpg" width="260" alt="Cart"></a><br><sub>Cart</sub></td>
+    <td align="center"><a href="public/northline_screenshots/screenshot_4.jpg"><img src="public/northline_screenshots/screenshot_4.jpg" width="260" alt="Stripe Checkout (test mode)"></a><br><sub>Stripe Checkout (test mode)</sub></td>
+    <td align="center"><a href="public/northline_screenshots/screenshot_5.jpg"><img src="public/northline_screenshots/screenshot_5.jpg" width="260" alt="Order confirmation"></a><br><sub>Order confirmation</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary>Admin panel screenshots</summary>
+
+<table>
+  <tr>
+    <td align="center"><a href="public/northline_screenshots/admin/admin_screenshot_1.jpg"><img src="public/northline_screenshots/admin/admin_screenshot_1.jpg" width="260" alt="Dashboard"></a><br><sub>Dashboard</sub></td>
+    <td align="center"><a href="public/northline_screenshots/admin/admin_screenshot_2.jpg"><img src="public/northline_screenshots/admin/admin_screenshot_2.jpg" width="260" alt="Orders"></a><br><sub>Orders</sub></td>
+    <td align="center"><a href="public/northline_screenshots/admin/admin_screenshot_3.jpg"><img src="public/northline_screenshots/admin/admin_screenshot_3.jpg" width="260" alt="Products"></a><br><sub>Products</sub></td>
+  </tr>
+</table>
+
+</details>
 
 ## Features
 
@@ -190,6 +207,8 @@ Sign out and back in so the new role is picked up.
 | `npm run test:e2e` | Playwright end-to-end tests |
 | `npm run seed` | Reset products to sample data |
 | `npm run set-images` | Point products at the photos in `public/products` |
+| `npm run seed:demo` | Add sample orders so the admin panel is not empty |
+| `npm run seed:clear` | Remove only the sample orders |
 | `npm run make-admin -- <email>` | Grant the admin role |
 | `npm run stripe:listen` | Forward Stripe events to localhost |
 
@@ -202,6 +221,46 @@ npm run test:e2e
 ```
 
 Tests run against a separate database configured via `MONGODB_URI_TEST` (the database name must include `test` so development or production data is never wiped). The suite covers 14 tests by default, or 16 tests when a valid `STRIPE_SECRET_KEY` (`sk_test_...`) is provided.
+
+## Images and assets
+
+All product photos are AI-generated illustrations. The brand is fictional, and this README says so.
+
+### Product photos
+- Each shoe has up to four views: a 3/4 hero shot, front, rear and a close-up of the laces or material. The accessories have one photo each.
+- To keep the same item in every view, the first image was given to the model as a reference together with a short text such as "the same shoe from the rear".
+- Files live in `public/products/` and follow one naming rule: `<slug>.jpg` (main photo), `<slug>-2.jpg`, `<slug>-3.jpg`, and so on, up to 8 per product. Gaps are fine.
+- `npm run set-images` scans that folder and writes the paths into the database. The first file becomes the main photo, and `--hover` shows the second photo when a card is hovered.
+- `npm run seed` attaches the photos by itself, so a fresh database already shows them.
+
+### Collection backgrounds
+- Hero backgrounds live in `public/collections/<category>.jpg`. A category without a file falls back to the default hero.
+
+### Good to know
+- Next.js caches optimized images by URL. If you replace a file under the same name, delete `.next`, restart the dev server and hard-refresh the browser.
+- Keep source images light (about 1400-1800 px on the long side, JPEG, under 250 KB). Next.js resizes them for each screen.
+
+### README screenshots
+- Pages were captured with the browser's full-page screenshot, which produces PDFs. The embedded image was extracted from each PDF (`pdfimages`), resized to 1800 px wide and saved as JPEG.
+- Files are named `screenshot_1.jpg` ... in the order of the user flow: home, collection, cart, payment, confirmation. Admin pages are in `public/northline_screenshots/admin/` as `admin_screenshot_1.jpg` ... and sit in a collapsed `<details>` block, so the page stays short.
+- The README shows them as a row of 260 px thumbnails, each linking to the full image. The source PDFs are git-ignored.
+
+## Sample data
+
+| Command | What it does |
+| --- | --- |
+| `npm run seed` | Replaces all products with the catalog (12 shoes with colors and paid extras, 4 accessories). Orders and users are not touched. |
+| `npm run set-images` | Links the files from `public/products/` to the products in the database. |
+| `npm run seed:demo` | Adds 19 sample orders (shipped, paid, pending, cancelled, refunded) from fictional customers on `@example.com`, spread over the last 4 weeks, so the admin panel is not empty. |
+| `npm run seed:clear` | Removes only the sample orders. |
+
+Notes:
+- Sample orders are recognised by a `demo_` prefix in their session id, so real orders are never touched. They do not change stock.
+- Running `seed:demo` again replaces the earlier sample orders instead of piling up new ones.
+- The data is generated from a fixed seed, so it looks the same on every run.
+- The demo scripts refuse to run when `NODE_ENV=production` or when the database name does not contain `dev` or `test` (override with `FORCE=1`).
+- Run `npm run seed` first, because sample orders are built from the products in the database.
+- If the demo and the production site share one database, run `npm run seed:clear` before real sales.
 
 ## How I used AI
 
